@@ -1,0 +1,31 @@
+// Checks the shape of the lessons, the guide and the offline file list. Run: npm test
+import fs from 'node:fs';
+import { S, L, G, F, read } from './load.mjs';
+let bad = 0; const err = (...a) => { bad++; console.log('ERROR', ...a); };
+const uniq = (a, w) => new Set(a).size === a.length || err(w, 'repeats an entry');
+uniq(L.map(l => l.id), 'lesson ids'); uniq(G.map(g => g[1]), 'guide names');
+const used = new Set(); let quiz = 0;
+for (const l of L) {
+  if (L.some(m => m !== l && m.id.startsWith(l.id))) err(l.id, 'is the start of another lesson id');
+  l.s.forEach((s, i) => {
+    const at = `${l.id} step ${i + 1}`;
+    if (s.k === 'card') { if (!s.h || !s.p?.length) err(at, 'empty card'); if (s.p.join(' ').split(' ').length > 75) err(at, 'card is too long'); }
+    else if (s.k === 'quote') { used.add(s.s); if (!S[s.s]) err(at, 'unknown source', s.s); if (!s.q || !s.n) err(at, 'needs a quote and a note'); }
+    else {
+      quiz++;
+      if (!s.q) err(at, 'no question');
+      if (s.k === 'match') { if (s.p.length !== 4) err(at, 'needs 4 pairs'); uniq(s.p.map(p => p[0]), at); uniq(s.p.map(p => p[1]), at); }
+      else if (s.k === 'mc') { if (s.o.length !== 3 || !s.w) err(at, 'needs 3 options and a reason'); uniq(s.o, at); }
+      else if (s.k === 'order') { if (s.o.length < 3 || !s.w) err(at, 'needs 3 or more items and a reason'); uniq(s.o, at); }
+      else err(at, 'unknown kind', s.k);
+    }
+  });
+}
+for (const k in S) if (!used.has(k)) err('source never used:', k);
+for (const g of G) if (g.length !== 5 || !F[g[0]] || g.some(x => !x)) err('guide entry', g[1]);
+for (const f in F) if (!G.some(g => g[0] === f)) err('empty family', f);
+const sw = read('sw.js'), files = [...sw.matchAll(/^ {2}'([^']+)',$/gm)].map(m => m[1]);
+for (const f of files) if (f !== './' && !fs.existsSync(new URL('../' + f, import.meta.url))) err('sw.js lists a missing file', f);
+for (const m of read('index.html').matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) if (!files.includes(m[1])) err('sw.js does not list', m[1]);
+console.log(`${L.length} lessons, ${quiz} questions, ${used.size} sources, ${G.length} guide entries: ${bad} errors`);
+process.exit(bad ? 1 : 0);

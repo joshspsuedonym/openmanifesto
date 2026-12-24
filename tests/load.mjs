@@ -1,0 +1,7 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+export const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const box = { window: {} };
+vm.createContext(box);
+for (const f of ['js/lessons.js', 'js/guide.js']) vm.runInContext(read(f), box);
+export const { OM_SOURCES: S, OM_LESSONS: L, OM_GUIDE: G, OM_FAMILIES: F } = box.window;

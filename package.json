@@ -1,0 +1,11 @@
+{
+  "name": "openmanifesto",
+  "version": "0.1.0",
+  "description": "Short lessons on Marxism, anarchism, accelerationism and the wider left. Plain HTML, CSS and JavaScript.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": { "test": "node tests/validate.mjs", "quotes": "node tests/quotes.mjs", "e2e": "node tests/e2e.mjs" },
+  "devDependencies": { "playwright": "^1.66.1" },
+  "engines": { "node": ">=18" }
+}
