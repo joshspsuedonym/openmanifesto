@@ -1,173 +1,227 @@
 // OpenManifesto: pages, lessons and progress. No libraries, no network requests.
 {
-  const S = window.OM_SOURCES, L = window.OM_LESSONS, F = window.OM_FAMILIES, G = window.OM_GUIDE, KEY = 'openmanifesto';
+  const SRC = window.OM_SOURCES, C = window.OM_COURSES, F = window.OM_FAMILIES, G = window.OM_GUIDE, KEY = 'openmanifesto', GOAL = 20;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const isQ = s => s.k !== 'card' && s.k !== 'quote';
-  const all = L.flatMap(l => l.s.map((s, i) => ({ id: l.id + i, s }))).filter(x => isQ(x.s));
+  const svg = (d, w = 0) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" ${w ? `fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"` : 'fill="currentColor"'}/></svg>`;
+  const I = {
+    flag: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3v26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M9 5c6-3 10 3 17 0v13c-7 3-11-3-17 0z" fill="currentColor"/></svg>',
+    flame: svg('M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.2 1-3.8 2.3-5 .2 1.6.9 2.8 2 3.4C10.6 8.4 11 5 12 2z'),
+    bolt: svg('M13.5 2 4 14h6.5L9.5 22 20 9.5h-6.6z'),
+    star: svg('m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z'),
+    trophy: svg('M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z'),
+    path: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="5" r="2.6" fill="currentColor"/><circle cx="17" cy="12" r="2.6" fill="currentColor"/><circle cx="7" cy="19" r="2.6" fill="currentColor"/><path d="M8.5 7 15 10.5M15 13.5 8.5 17" stroke="currentColor" stroke-width="2"/></svg>',
+    book: svg('M4 4.5C6.5 3.5 9.5 3.6 12 5.2c2.5-1.6 5.5-1.7 8-.7V19c-2.5-1-5.5-.9-8 .7-2.5-1.6-5.5-1.7-8-.7z'),
+    lines: svg('M4 4.5h16v2.6H4zm0 4.8h10v2.6H4zm0 4.8h16v2.6H4zm0 4.8h10v2.6H4z'),
+    check: svg('m5 12.5 4.5 4.5L19 7.5', 3.2), chev: svg('m7 10 5 5 5-5', 2.4), x: svg('M6 6l12 12M18 6 6 18', 2.6),
+  };
 
-  // progress: done = lesson id -> best score in %, miss = ids of questions to practise
-  let st = { done: {}, miss: [] };
+  // ---- questions and checkpoints ----
+  const isQ = s => s.k !== 'card' && s.k !== 'quote';
+  const steps = l => l.s.map((s, i) => ({ id: l.id + i, s }));
+  const qs = ls => ls.flatMap(steps).filter(x => isQ(x.s));
+  const lessons = window.OM_LESSONS, all = qs(lessons), byId = new Map(all.map(x => [x.id, x]));
+  const units = c => c.u.map((u, i) => ({ ...u, cp: `cp-${c.id}-${i + 1}` }));
+  const cpUnit = id => C.flatMap(units).find(u => u.cp === id);
+
+  // ---- progress: done = lesson or checkpoint id -> best %, miss = question ids to practise, days = date -> XP ----
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  let st = { done: {}, miss: [], days: {}, xp: 0, course: '' };
   try {
-    const o = JSON.parse(localStorage.getItem(KEY));
-    if (o && typeof o === 'object') st = { done: o.done && typeof o.done === 'object' ? o.done : {}, miss: Array.isArray(o.miss) ? o.miss.filter(id => all.some(x => x.id === id)) : [] };
+    const o = obj(JSON.parse(localStorage.getItem(KEY)));
+    st = { done: obj(o.done), miss: Array.isArray(o.miss) ? o.miss.filter(id => byId.has(id)) : [], days: obj(o.days), xp: Number(o.xp) || 0, course: C.some(c => c.id === o.course) ? o.course : Object.keys(obj(o.done)).length ? 'found' : '' };
   } catch { /* storage blocked or damaged: start fresh */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* progress lasts for this visit */ } };
+  const day = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const streak = () => { let n = 0, i = st.days[day()] ? 0 : 1; while (st.days[day(i)]) { n++; i++; } return n; };
+  const course = () => C.find(c => c.id === st.course) || C[0];
+  const paint = () => document.documentElement.style.setProperty('--cc', `light-dark(${course().c[0]}, ${course().c[1]})`);
 
-  const flag = id => { const [, a, b] = F[id]; return `<i class="fl" style="background:${b ? `linear-gradient(to bottom right,${a} 50%,${b} 50%)` : a}"></i>`; };
-  const nextLesson = () => L.find(l => !(l.id in st.done));
-
-  function flags() {
-    const at = [['marx', 20, 88, 150], ['anar', 196, 40, 150], ['synd', 372, 96, 150], ['reform', 92, 208, 158], ['early', 282, 176, 158], ['lib', 440, 226, 150], ['eco', 14, 326, 158], ['acc', 226, 312, 166]];
-    return `<svg class="flags" viewBox="0 0 610 450" role="group" aria-label="Eight families of ideas. Choose a flag to open its guide.">${at.map(([id, x, y, w]) => {
-      const [name, a, b] = F[id], lines = name.split(/ (?=and )/), h = 88, p = `M${x} ${y}c${w * .3}-22 ${w * .55} 22 ${w} 0v${h}c${-w * .45} 22-${w * .7}-22-${w} 0z`;
-      return `<a href="#guide/${id}" aria-label="${name}"><path d="M${x} ${y - 10}V460" stroke="#5e070b" stroke-width="7" stroke-linecap="round"/><path d="${p}" fill="${a === '#c4161c' ? '#ef3b36' : a}"/><clipPath id="c${id}"><path d="${p}"/></clipPath>${b ? `<path clip-path="url(#c${id})" d="M${x} ${y + h + 20}L${x + w} ${y - 20}V${y + h + 30}H${x}z" fill="${b}"/>` : ''}<path clip-path="url(#c${id})" d="M${x + w * .3} ${y - 25}q${w * .1} 60 0 ${h + 50}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="16"/><text ${id === 'early' ? 'style="fill:#17120f"' : ''}>${lines.map((t, i) => `<tspan x="${x + 11}" y="${y + 51 + (i - (lines.length - 1) / 2) * 21}">${t}</tspan>`).join('')}</text></a>`;
-    }).join('')}</svg>`;
-  }
+  // ---- pages ----
+  const flag = bg => `<i class="flag" style="background:${bg}"></i>`;
+  const famFlag = id => flag(F[id][2] ? `linear-gradient(to bottom right,${F[id][1]} 50%,${F[id][2]} 50%)` : F[id][1]);
+  const OFF = [0, 46, 72, 46, 0, -46, -72, -46];
+  const NOTE = 'Written with AI and not reviewed by a scholar, so expect mistakes. Quotations are checked word for word against the linked texts. Your progress stays in this browser.';
 
   const pages = {
     learn() {
-      const n = nextLesson(), started = Object.keys(st.done).length;
-      return `<div class="hero"><div class="wrap"><div class="say"><h1>Learn what the left actually thinks</h1><p>Short lessons on Marxism, anarchism, accelerationism and many more, in the thinkers’ own words, with the arguments against them.</p>
-      <button class="btn white" data-go="${n ? n.id : 'test'}">${n ? (started ? 'Continue: ' + n.t : 'Start the first lesson') : 'Take the unit test'}</button></div>${flags()}</div></div>
-      <section class="part"><div class="wrap"><h2>Foundations</h2><p class="mute">Eight lessons of a few minutes each. Take them in any order.</p>
-      <ol class="path">${L.map((l, i) => `<li><button data-go="${l.id}" class="${l.id in st.done ? 'done' : l === n ? 'next' : ''}"><span class="n">${i + 1}</span><span><h3>${l.t}</h3><span class="mute">${l.d}</span></span><span class="sc">${l.id in st.done ? st.done[l.id] + '%' : ''}</span></button></li>`).join('')}</ol>
-      <div class="rowbtn"><button class="btn" data-go="test">Unit test${'test' in st.done ? ` (best ${st.done.test}%)` : ''}</button><button class="btn plain" data-go="miss" ${st.miss.length ? '' : 'disabled'}>Practise mistakes (${st.miss.length})</button></div></div></section>
-      <section class="part planned"><div class="wrap"><h2>Planned courses</h2><p class="mute">These are not written yet. The guide already has a short entry on each tradition.</p><dl>${window.OM_PLANNED.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></section>`;
+      const c = course(), us = units(c), next = us.flatMap(u => [...u.l.map(l => l.id), u.cp]).find(id => !(id in st.done));
+      let n = 0;
+      const node = (id, label, icon, cp) => {
+        const pc = st.done[id], isDone = id in st.done, cls = pc === 100 ? 'gold' : isDone || id === next ? 'fresh' : 'open';
+        return `<div class="node-wrap" style="--off:${OFF[n++ % OFF.length]}px">${id === next ? '<span class="start-tag">Start</span>' : ''}<button class="node ${cp ? 'chest' : ''} ${cls} ${id === next ? 'current' : ''}" data-go="${id}" style="--p:${(pc || 0) / 100}" aria-label="${label}${isDone ? `, best score ${pc}%` : ''}"><span class="node-face">${isDone && !cp ? I.check : icon}</span></button><span class="node-label">${label}</span></div>`;
+      };
+      const path = us.map((u, i) => `<section class="unit"><header class="ubar"><div><h2>${u.t}</h2><p>${u.d}</p><small>Unit ${i + 1} · ${u.l.filter(l => l.id in st.done).length} of ${u.l.length} lessons done</small></div></header><div class="nodes">${u.l.map(l => node(l.id, l.t, I.star)).join('')}${node(u.cp, 'Checkpoint', I.trophy, true)}</div></section>`).join('');
+      const xp = st.days[day()] || 0, s = streak();
+      const week = [6, 5, 4, 3, 2, 1, 0].map(b => { const d = new Date(); d.setDate(d.getDate() - b); return `<span class="${st.days[day(b)] ? 'on' : ''} ${b ? '' : 'today'}"><i></i>${'SMTWTFS'[d.getDay()]}</span>`; }).join('');
+      return `<div class="learn"><div class="path"><h1 hidden>${c.t}</h1>${path}<p class="path-end muted">That is the end of ${c.t}.</p></div>
+        <aside class="side"><div class="card"><div class="card-h"><b>Daily goal</b><span>${xp} / ${GOAL} XP</span></div><div class="meter"><i style="width:${Math.min(100, xp / GOAL * 100)}%"></i></div><p class="extra">${xp >= GOAL ? '<span class="ok-text">Goal reached for today.</span>' : `${GOAL - xp} XP to go today`}</p></div>
+        <div class="card extra"><div class="card-h"><b>${s} day streak</b><span class="flame-ic">${I.flame}</span></div><div class="week">${week}</div></div>
+        <div class="card"><div class="card-h"><b>Mistakes</b><span>${st.miss.length}</span></div><p class="extra">Questions you missed wait here until you get them right.</p><button class="btn primary wide" data-go="miss" ${st.miss.length ? '' : 'disabled'}>Practise</button></div></aside></div>`;
     },
     guide(fam) {
       fam = Object.hasOwn(F, fam) ? fam : '';
-      return `<section class="part"><div class="wrap"><h1>Guide to the ideas</h1><p class="mute">${G.length} traditions in brief. Dates show roughly when each took shape.</p>
-      <label><span class="small" hidden>Search</span><input class="search" id="find" type="search" placeholder="Search names, ideas or people" aria-label="Search the guide"></label>
-      <div class="chips"><button data-fam="" aria-pressed="${!fam}">All</button>${Object.keys(F).map(k => `<button data-fam="${k}" aria-pressed="${k === fam}">${flag(k)}${F[k][0]}</button>`).join('')}</div>
-      <div id="list" aria-live="polite">${list(fam, '')}</div></div></section>`;
+      return `<div class="page"><div class="page-h"><h1>Guide to the ideas</h1><p>${G.length} traditions in brief. Dates show roughly when each took shape.</p></div>
+      <input class="search" id="find" type="search" placeholder="Search names, ideas or people" aria-label="Search the guide">
+      <div class="fams"><button data-fam="" aria-pressed="${!fam}">All</button>${Object.keys(F).map(k => `<button data-fam="${k}" aria-pressed="${k === fam}">${famFlag(k)}${F[k][0]}</button>`).join('')}</div>
+      <div id="list" aria-live="polite">${list(fam, '')}</div></div>`;
     },
     sources() {
       const used = {};
-      L.forEach(l => l.s.forEach(s => { if (s.k === 'quote') (used[s.s] ||= []).push(s.q); }));
-      return `<section class="part"><div class="wrap"><h1>Sources</h1><p class="mute">Every quotation in the lessons, with a link to the full text.</p><ul class="srcs">${Object.keys(used).map(k => { const [who, t, y, u] = S[k]; return `<li><h3>${who}</h3><p><a href="${u}" target="_blank" rel="noopener">${t}</a> (${y})</p>${used[k].map(q => `<q>${q}</q>`).join('')}</li>`; }).join('')}</ul></div></section>`;
+      lessons.forEach(l => l.s.forEach(s => { if (s.k === 'quote') (used[s.s] ||= []).push(s.q); }));
+      return `<div class="page"><div class="page-h"><h1>Sources</h1><p>Every quotation in the lessons, with a link to the full text.</p></div><div class="srcs">${Object.keys(used).map(k => { const [who, t, y, u] = SRC[k]; return `<div class="card"><h2 style="font-size:18px">${who}</h2><p><a href="${u}" target="_blank" rel="noopener">${t}</a> (${y})</p>${used[k].map(q => `<q>${q}</q>`).join('')}</div>`; }).join('')}</div>
+      <p class="foot-note">${NOTE}</p><button class="link" id="reset">Reset progress</button></div>`;
     },
   };
   function list(fam, find) {
     const f = find.trim().toLowerCase(), hit = G.filter(g => (!fam || g[0] === fam) && (!f || [F[g[0]][0], ...g.slice(1)].join(' ').toLowerCase().includes(f)));
     if (!hit.length) return `<p class="fam">Nothing matches “${esc(find)}”.</p>`;
-    return Object.keys(F).map(k => { const r = hit.filter(g => g[0] === k); return r.length ? `<div class="fam"><h2>${flag(k)}${F[k][0]}</h2><div class="ideas">${r.map(g => `<article><h3>${g[1]}<span>${g[2]}</span></h3><p>${g[3]}</p><p class="small mute">Start with: ${g[4]}</p></article>`).join('')}</div></div>` : ''; }).join('');
+    return Object.keys(F).map(k => { const r = hit.filter(g => g[0] === k); return r.length ? `<div class="fam"><h2>${famFlag(k)}${F[k][0]}</h2><div class="cards">${r.map(g => `<article class="card"><h3>${g[1]}</h3><span class="when">${g[2]}</span><p>${g[3]}</p><p class="muted">Start with: ${g[4]}</p></article>`).join('')}</div></div>` : ''; }).join('');
+  }
+  const count = c => { const l = c.u.flatMap(u => u.l); return `${c.u.length} units · ${l.length} lessons · ${qs(l).length} questions`; };
+  function welcome() {
+    document.title = 'OpenManifesto';
+    $('#app').innerHTML = `<main class="welcome" id="main" tabindex="-1"><div class="wel-hero"><span class="logo">${I.flag}<span>OpenManifesto</span></span><h1>Learn what the left actually thinks</h1><p>Short lessons in the thinkers’ own words, with the strongest arguments against them. Free, offline and with no account.</p></div>
+      <h2 class="wel-h">Choose a course</h2><div class="wel-courses">${C.map(c => `<button class="wel-card" data-course="${c.id}" style="--cc:light-dark(${c.c[0]},${c.c[1]})">${flag(c.c[2])}<b>${c.t}</b><div>${c.d}</div><small>${count(c)}</small></button>`).join('')}</div>
+      <h2 class="wel-h">Planned, not written yet</h2><div class="wel-courses">${window.OM_PLANNED.map(([a, b]) => `<div class="wel-card soon"><b>${a}</b><small>${b}</small></div>`).join('')}</div><p class="foot-note">${NOTE}</p></main>`;
   }
   let first = true;
   function route() {
-    const [p, arg] = location.hash.slice(1).split('/'), page = Object.hasOwn(pages, p) ? p : 'learn';
-    $('#main').innerHTML = pages[page](arg);
-    $$('nav a').forEach(a => a.getAttribute('href') === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    document.title = page === 'learn' ? 'OpenManifesto' : `${page === 'guide' ? 'Guide' : 'Sources'} · OpenManifesto`;
+    const [p, arg] = location.hash.slice(1).split('/'), page = Object.hasOwn(pages, p) ? p : 'learn', c = course(), s = streak();
+    paint();
+    if (p === 'courses' || (page === 'learn' && !st.course)) welcome();
+    else {
+      $('#app').innerHTML = `<header class="top"><div class="top-in"><a class="logo" href="#courses" aria-label="OpenManifesto, all courses">${I.flag}<span>OpenManifesto</span></a>
+        <div class="course-wrap"><button class="course-btn" id="pick" aria-haspopup="true" aria-expanded="false" aria-label="Course: ${c.t}. Change course">${flag(c.c[2])}<span>${c.t}</span>${I.chev}</button><div class="menu" id="menu" hidden>${C.map(x => `<button data-course="${x.id}" class="${x === c ? 'on' : ''}">${flag(x.c[2])}<span><b>${x.t}</b><small>${count(x)}</small></span></button>`).join('')}</div></div>
+        <div class="stats"><span class="stat streak ${st.days[day()] ? 'on' : ''}" title="Day streak">${I.flame}<b>${s}</b></span><span class="stat xp" title="Total XP">${I.bolt}<b>${st.xp}</b></span></div></div></header>
+        <div class="shell"><nav class="nav" aria-label="Main">${[['learn', 'Learn', I.path], ['guide', 'Guide', I.lines], ['sources', 'Sources', I.book]].map(([id, t, i]) => `<a href="#${id}" class="${id === page ? 'on' : ''}" ${id === page ? 'aria-current="page"' : ''}>${i}<span>${t}</span></a>`).join('')}</nav><main class="main" id="main" tabindex="-1">${pages[page](arg)}</main></div>`;
+      document.title = page === 'learn' ? `${c.t} · OpenManifesto` : `${page === 'guide' ? 'Guide' : 'Sources'} · OpenManifesto`;
+    }
     if (!first) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
     first = false;
   }
+  const menu = open => { const m = $('#menu'); if (m) { m.hidden = !open; $('#pick').setAttribute('aria-expanded', open); } };
 
   // ---- lessons ----
   let run = null;
   function start(id) {
-    const l = L.find(x => x.id === id);
-    let steps;
-    if (l) steps = l.s.map((s, i) => ({ id: id + i, s }));
-    else if (id === 'test') steps = shuffle(L.flatMap(x => shuffle(all.filter(q => q.id.startsWith(x.id))).slice(0, 2)));
-    else steps = shuffle(all.filter(q => st.miss.includes(q.id))).slice(0, 12);
-    if (!steps.length) return;
-    run = { id, steps, i: 0, total: steps.length, asked: steps.filter(x => isQ(x.s)).length, right: 0, seen: new Set(), from: document.activeElement?.dataset?.go };
-    $('#session').hidden = false; $('#page').inert = true; document.body.classList.add('busy');
+    const l = lessons.find(x => x.id === id), u = cpUnit(id);
+    const q = l ? steps(l) : u ? shuffle(u.l.flatMap(x => shuffle(qs([x])).slice(0, 3))) : shuffle(st.miss.map(m => byId.get(m))).slice(0, 12);
+    if (!q.length) return;
+    run = { id, kind: l ? 'lesson' : u ? 'cp' : 'miss', steps: q, i: 0, asked: q.filter(x => isQ(x.s)).length, right: 0, seen: new Set(), missed: new Set() };
+    $('#sess').hidden = false; $('#app').inert = true; document.body.classList.add('in-session');
     show();
   }
   function close() {
-    const from = run?.from; run = null;
-    $('#session').hidden = true; $('#session').innerHTML = ''; $('#page').inert = false; document.body.classList.remove('busy');
-    route(); $(`[data-go="${from}"]`)?.focus();
+    const id = run?.id; run = null;
+    $('#sess').hidden = true; $('#sess').innerHTML = ''; $('#app').inert = false; document.body.classList.remove('in-session');
+    route();
+    const b = $(`[data-go="${id}"]`); if (b && !b.disabled) { b.focus({ preventScroll: true }); if (b.matches('.node')) b.scrollIntoView({ block: 'center' }); }
   }
-  const frame = (body, foot) => {
-    $('#session').innerHTML = `<div class="bar"><button data-x aria-label="Close lesson">×</button><div class="meter" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(run.i / run.steps.length * 100)}"><i style="width:${run.i / run.steps.length * 100}%"></i></div></div><div class="step"><div>${body}</div></div><div class="foot" aria-live="polite"><div>${foot}</div></div>`;
-    $('#session h2')?.focus();
+  const frame = (title, body, foot) => {
+    const pc = Math.round(run.i / run.steps.length * 100);
+    $('#sess').innerHTML = `<div class="sx-top"><button class="icon-btn" data-x aria-label="Quit">${I.x}</button><div class="bar" role="progressbar" aria-label="Lesson progress" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div></div><div class="sx-main"><div class="sx-inner"><h2 class="sx-title" tabindex="-1">${title}</h2>${body}</div></div><div class="sx-foot" aria-live="polite"><div class="foot-in">${foot}</div></div>`;
+    $('.sx-title').focus();
   };
-  const NEXT = '<button class="btn" data-next>Continue</button>', H = t => `<h2 tabindex="-1">${t}</h2>`;
+  const NEXT = '<button class="btn primary" data-next>Continue</button>', CHECK = '<button class="btn primary" data-check disabled>Check</button>';
   function show() {
     if (run.i >= run.steps.length) return finish();
     const { s } = run.steps[run.i];
-    run.answered = false;
-    if (s.k === 'card') return frame(H(s.h) + s.p.map(p => `<p>${p}</p>`).join(''), NEXT);
-    if (s.k === 'quote') { const [who, t, y, u] = S[s.s]; return frame(`${H('In their own words')}<br><blockquote><p>“${s.q}”</p><footer>${who}, <a href="${u}" target="_blank" rel="noopener">${t}</a> (${y})</footer></blockquote><br><p>${s.n}</p>`, NEXT); }
-    if (s.k === 'mc') return frame(`${H(s.q)}<div class="opts">${shuffle(s.o).map(o => `<button class="opt" data-o="${esc(o)}">${o}</button>`).join('')}</div>`, '');
+    run.answered = false; run.pick = null;
+    if (s.k === 'card') return frame(s.h, s.p.map(p => `<p>${p}</p>`).join(''), NEXT);
+    if (s.k === 'quote') { const [who, t, y, u] = SRC[s.s]; return frame('In their own words', `<blockquote class="quote"><p>“${s.q}”</p><footer>${who}, <a href="${u}" target="_blank" rel="noopener">${t}</a> (${y})</footer></blockquote><p>${s.n}</p>`, NEXT); }
+    if (s.k === 'mc') return frame(s.q, `<div class="opts">${shuffle(s.o).map((o, i) => `<button class="opt" data-o="${esc(o)}" aria-pressed="false"><kbd>${i + 1}</kbd><span>${o}</span></button>`).join('')}</div>`, CHECK);
     if (s.k === 'match') {
-      run.left = s.p.length; run.slip = false; run.pick = null;
+      run.left = s.p.length; run.slip = false;
       const a = shuffle(s.p.map((p, i) => [p[0], i])), b = shuffle(s.p.map((p, i) => [p[1], i]));
-      return frame(`${H(s.q)}<p class="mute small">Choose one on the left, then its partner on the right.</p><div class="opts pairs">${a.map((x, i) => `<button class="opt" data-side="0" data-m="${x[1]}" aria-pressed="false">${x[0]}</button><button class="opt" data-side="1" data-m="${b[i][1]}" aria-pressed="false">${b[i][0]}</button>`).join('')}</div>`, '');
+      return frame(s.q, `<p class="hint">Choose one on the left, then its partner on the right.</p><div class="opts pairs">${a.map((x, i) => `<button class="opt" data-side="0" data-m="${x[1]}" aria-pressed="false">${x[0]}</button><button class="opt" data-side="1" data-m="${b[i][1]}" aria-pressed="false">${b[i][0]}</button>`).join('')}</div>`, '');
     }
     run.put = [];
     let o = shuffle(s.o); while (o.every((x, i) => x === s.o[i])) o = shuffle(s.o);
-    frame(`${H(s.q)}<p class="mute small">Choose them one at a time. Choose again to take one back.</p><div class="opts">${o.map(x => `<button class="opt" data-r="${esc(x)}" aria-pressed="false"><span class="num"></span>${x}</button>`).join('')}</div>`, '<button class="btn" data-check disabled>Check</button>');
+    frame(s.q, `<p class="hint">Choose them one at a time. Choose again to take one back.</p><div class="opts">${o.map(x => `<button class="opt" data-r="${esc(x)}" aria-pressed="false"><span class="num"></span><span>${x}</span></button>`).join('')}</div>`, CHECK);
   }
   function answer(ok, msg) {
-    const { id } = run.steps[run.i];
+    const step = run.steps[run.i], { id } = step;
     run.answered = true;
-    if (!run.seen.has(id)) { // only the first try counts towards the score
-      run.seen.add(id);
-      if (ok) run.right++;
-      else run.steps.push(run.steps[run.i]);
-    } else if (!ok) run.steps.push(run.steps[run.i]);
+    if (!run.seen.has(id)) { run.seen.add(id); if (ok) run.right++; } // only the first try counts towards the score
+    if (!ok) { run.missed.add(id); run.steps.push(step); } // it comes round again before the end
     st.miss = st.miss.filter(x => x !== id);
-    if (!ok || (run.id !== 'miss' && run.steps.slice(0, run.i).some(x => x.id === id))) st.miss.push(id); // missed in this lesson: keep for practice
+    if (run.missed.has(id)) st.miss.push(id); // missed in this session: keep for practice
     save();
-    const f = $('#session .foot'); f.classList.add(ok ? 'good' : 'bad');
-    f.firstElementChild.innerHTML = `<div class="why"><b>${ok ? 'Correct' : 'Not quite'}</b>${msg || ''}</div>${NEXT}`;
+    const f = $('.sx-foot'); f.classList.add(ok ? 'good' : 'bad');
+    f.firstElementChild.innerHTML = `<div class="fb"><b>${ok ? 'Correct' : 'Not quite'}</b><p>${msg}</p></div>${NEXT}`;
     $('[data-next]', f).focus();
   }
   function finish() {
-    const pc = run.asked ? Math.round(run.right / run.asked * 100) : 100, l = L.find(x => x.id === run.id);
-    if (run.id !== 'miss') { st.done[run.id] = Math.max(st.done[run.id] || 0, pc); save(); }
-    const nx = l && L[L.indexOf(l) + 1];
-    frame(`<div class="end">${H(run.id === 'miss' ? 'Practice finished' : run.id === 'test' ? 'Unit test finished' : 'Lesson finished')}<div class="big">${pc}%</div><p>${run.right} of ${run.asked} right first time.${st.miss.length ? ` ${st.miss.length} to practise later.` : ''}</p></div>`,
-      `<button class="btn plain" data-x>Back to lessons</button>${nx ? `<button class="btn" data-go="${nx.id}">Next: ${nx.t}</button>` : ''}`);
+    const pc = Math.round(run.right / run.asked * 100), xp = run.right + (run.kind === 'cp' ? 10 : 5), had = streak();
+    if (run.kind !== 'miss') st.done[run.id] = Math.max(st.done[run.id] || 0, pc);
+    st.xp += xp; st.days[day()] = (st.days[day()] || 0) + xp; save();
+    const s = streak(), ids = units(course()).flatMap(u => [...u.l.map(l => l.id), u.cp]), nx = run.kind !== 'miss' && ids[ids.indexOf(run.id) + 1];
+    $('#sess').innerHTML = `<div class="end"><div class="end-in"><div class="end-art">${I.trophy}</div><h2 tabindex="-1">${run.kind === 'cp' ? 'Checkpoint complete!' : run.kind === 'miss' ? 'Practice complete!' : 'Lesson complete!'}</h2>${s > had ? `<p class="streak-up">${I.flame}<span>${s} day streak</span></p>` : ''}
+      <div class="stats3"><div><small>XP</small><b>${xp}</b></div><div><small>Right first time</small><b>${pc}%</b></div><div><small>To practise</small><b>${st.miss.length}</b></div></div>
+      <div class="end-btns">${nx ? `<button class="btn primary" data-go="${nx}">Next: ${lessons.find(l => l.id === nx)?.t || 'Checkpoint'}</button>` : ''}<button class="btn ghost" data-x>Back to the path</button></div></div></div>`;
+    $('.end h2').focus();
   }
   function pickMatch(b) {
     if (run.pick && run.pick.dataset.side !== b.dataset.side) {
-      const a = run.pick; run.pick = null; a.setAttribute('aria-pressed', 'false');
+      const a = run.pick; run.pick = null; a.classList.remove('sel'); a.setAttribute('aria-pressed', 'false');
       if (a.dataset.m === b.dataset.m) {
-        [a, b].forEach(x => { x.disabled = true; x.classList.add('good'); });
+        [a, b].forEach(x => { x.disabled = true; x.classList.add('right'); });
         if (!--run.left) answer(!run.slip, run.slip ? 'All matched, but with a slip. It will come round again.' : 'All matched.');
-      } else { run.slip = true; [a, b].forEach(x => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 700); }); }
+      } else { run.slip = true; [a, b].forEach(x => { x.classList.add('wrong'); setTimeout(() => x.classList.remove('wrong'), 700); }); }
       return;
     }
-    $$('.pairs .opt').forEach(x => x.setAttribute('aria-pressed', x === b));
-    run.pick = b;
+    sel(b);
+  }
+  const sel = b => { $$('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); }); run.pick = b; };
+  function check() {
+    const { s } = run.steps[run.i];
+    if (s.k === 'mc') {
+      const ok = run.pick.dataset.o === s.o[0];
+      if (!ok) run.pick.classList.add('wrong');
+      $$('.opt').forEach(x => { x.disabled = true; x.classList.remove('sel'); if (x.dataset.o === s.o[0]) x.classList.add('right'); });
+      return answer(ok, s.w);
+    }
+    $$('.opt').forEach(x => { const n = s.o.indexOf(x.dataset.r); x.disabled = true; x.classList.remove('sel'); x.classList.add(run.put[n] === x.dataset.r ? 'right' : 'wrong'); $('.num', x).textContent = n + 1; });
+    answer(run.put.every((x, i) => x === s.o[i]), s.w);
   }
 
   document.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const b = e.target.closest('button');
+    if (!b || b.id !== 'pick') menu(false);
+    if (!b || b.disabled) return;
     const d = b.dataset;
+    if (b.id === 'pick') { menu($('#menu').hidden); if (!$('#menu').hidden) $('#menu button').focus(); return; }
+    if ('course' in d) { st.course = d.course; save(); if (['', '#learn'].includes(location.hash)) route(); else location.hash = 'learn'; return; }
     if ('go' in d) return start(d.go);
-    if ('fam' in d) { $$('.chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#list').innerHTML = list(d.fam, $('#find').value); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); return; }
-    if (b.id === 'reset') { if (confirm('Delete your scores and practice list on this device?')) { st = { done: {}, miss: [] }; save(); route(); } return; }
+    if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#list').innerHTML = list(d.fam, $('#find').value); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); return; }
+    if (b.id === 'reset') { if (confirm('Delete your scores, streak and practice list on this device?')) { st = { done: {}, miss: [], days: {}, xp: 0, course: st.course }; save(); route(); } return; }
     if (!run) return;
     if ('x' in d) return close();
     if ('next' in d) { run.i++; return show(); }
     if (run.answered) return;
-    const { s } = run.steps[run.i];
-    if ('o' in d) { const ok = d.o === s.o[0]; $$('.opt').forEach(x => { x.disabled = true; if (x.dataset.o === s.o[0]) x.classList.add('good'); }); if (!ok) b.classList.add('bad'); return answer(ok, s.w); }
+    if ('o' in d) { sel(b); $('[data-check]').disabled = false; return; }
     if ('m' in d) return pickMatch(b);
     if ('r' in d) {
       run.put = run.put.includes(d.r) ? run.put.filter(x => x !== d.r) : [...run.put, d.r];
-      $$('.opt').forEach(x => { const n = run.put.indexOf(x.dataset.r); x.setAttribute('aria-pressed', n >= 0); $('.num', x).textContent = n >= 0 ? n + 1 : ''; });
-      $('[data-check]').disabled = run.put.length < s.o.length; return;
+      $$('.opt').forEach(x => { const n = run.put.indexOf(x.dataset.r); x.classList.toggle('sel', n >= 0); x.setAttribute('aria-pressed', n >= 0); $('.num', x).textContent = n >= 0 ? n + 1 : ''; });
+      $('[data-check]').disabled = run.put.length < run.steps[run.i].s.o.length; return;
     }
-    if ('check' in d) { $$('.opt').forEach(x => { x.disabled = true; const n = s.o.indexOf(x.dataset.r); x.classList.add(run.put[n] === x.dataset.r ? 'good' : 'bad'); $('.num', x).textContent = n + 1; }); return answer(run.put.every((x, i) => x === s.o[i]), s.w); }
+    if ('check' in d) check();
   });
-  document.addEventListener('input', e => { if (e.target.id === 'find') $('#list').innerHTML = list($('.chips [aria-pressed=true]').dataset.fam, e.target.value); });
+  document.addEventListener('input', e => { if (e.target.id === 'find') $('#list').innerHTML = list($('.fams [aria-pressed=true]').dataset.fam, e.target.value); });
   document.addEventListener('keydown', e => {
-    if (!run) return;
+    if (!run) { if (e.key === 'Escape' && $('#menu') && !$('#menu').hidden) { menu(false); $('#pick').focus(); } return; }
     if (e.key === 'Escape') return close();
+    if (/^[1-3]$/.test(e.key) && !run.answered && !e.metaKey && !e.ctrlKey && !e.altKey) return $$('#sess [data-o]')[e.key - 1]?.click();
+    if (e.key === 'Enter' && !e.target.closest('a, [data-x], [data-next], [data-check], [data-go]')) { const b = $('[data-check]:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } return; }
     if (e.key === 'Tab') { // keep focus inside the lesson
-      const f = $$('#session button:not(:disabled), #session a'), a = document.activeElement;
+      const f = $$('#sess button:not(:disabled), #sess a'), a = document.activeElement;
       if (e.shiftKey ? a === f[0] || a.tagName === 'H2' : a === f.at(-1)) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); }
     }
   });
-  addEventListener('hashchange', () => { if (run) { run = null; close(); } else route(); });
+  addEventListener('hashchange', () => { if (run) close(); else route(); });
   route();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

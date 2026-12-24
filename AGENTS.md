@@ -2,9 +2,12 @@
 
 | File | What it is |
 |---|---|
-| `js/lessons.js` | Sources, lessons and planned courses. The step format is described at the top. |
+| `js/lessons.js` | Sources, the Foundations lessons and planned courses. The step format is described at the top. |
+| `js/anarchism.js` | The Anarchism course and its sources. |
+| `js/courses.js` | The list of courses, their units and colours. |
 | `js/guide.js` | Families and guide entries. |
 | `js/app.js` | Pages, lessons, scoring and progress (`localStorage`). |
+| `css/style.css` | Shares its look with OpenLingo. OpenManifesto's own rules are at the end. |
 | `sw.js` | Offline cache. Change `V` whenever a file changes. |
 
 - **Quote only what `npm run quotes` can confirm.** Every quotation needs a source with a link. Never quote from memory.

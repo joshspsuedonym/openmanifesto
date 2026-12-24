@@ -1,9 +1,11 @@
 // Checks the shape of the lessons, the guide and the offline file list. Run: npm test
 import fs from 'node:fs';
-import { S, L, G, F, read } from './load.mjs';
+import { S, L, C, G, F, read } from './load.mjs';
 let bad = 0; const err = (...a) => { bad++; console.log('ERROR', ...a); };
 const uniq = (a, w) => new Set(a).size === a.length || err(w, 'repeats an entry');
 uniq(L.map(l => l.id), 'lesson ids'); uniq(G.map(g => g[1]), 'guide names');
+uniq(C.map(c => c.id), 'course ids');
+for (const c of C) for (const u of c.u) if (!u.t || !u.d || u.l.length !== 4) err(c.id, u.t, 'needs a title, a description and 4 lessons');
 const used = new Set(); let quiz = 0;
 for (const l of L) {
   if (L.some(m => m !== l && m.id.startsWith(l.id))) err(l.id, 'is the start of another lesson id');
@@ -27,5 +29,5 @@ for (const f in F) if (!G.some(g => g[0] === f)) err('empty family', f);
 const sw = read('sw.js'), files = [...sw.matchAll(/^ {2}'([^']+)',$/gm)].map(m => m[1]);
 for (const f of files) if (f !== './' && !fs.existsSync(new URL('../' + f, import.meta.url))) err('sw.js lists a missing file', f);
 for (const m of read('index.html').matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) if (!files.includes(m[1])) err('sw.js does not list', m[1]);
-console.log(`${L.length} lessons, ${quiz} questions, ${used.size} sources, ${G.length} guide entries: ${bad} errors`);
+console.log(`${C.length} courses, ${L.length} lessons, ${quiz} questions, ${used.size} sources, ${G.length} guide entries: ${bad} errors`);
 process.exit(bad ? 1 : 0);

@@ -1,4 +1,4 @@
-// OpenManifesto: the Foundations unit.
+// OpenManifesto: sources and the Foundations course.
 // SOURCES: id -> [author, title, year, link]. tests/quotes.mjs downloads each link and checks every quote word for word.
 // Steps: {k:'card',h,p:[...]}  {k:'quote',s:sourceId,q,n:note}  {k:'mc',q,o:[right, wrong, wrong],w:why}
 //        {k:'match',q,p:[[left,right],...]}  {k:'order',q,o:[in the right order],w:why}
@@ -112,11 +112,10 @@ window.OM_LESSONS = [
 ] },
 ];
 
-// Courses that do not exist yet. Shown on the home page as planned.
+// Courses that do not exist yet. Shown on the welcome page as planned.
 window.OM_PLANNED = [
   ['Marx and Engels', 'The Manifesto, Capital and the state'],
   ['Marxism after Marx', 'Lenin, Luxemburg, Trotsky, Gramsci, Mao and the arguments between them'],
-  ['Anarchism', 'Mutualism, anarcho-communism, syndicalism, Spain 1936 and today'],
   ['Accelerationism', 'Marx on machines, Deleuze and Guattari, Land, and the left and right strands'],
   ['Socialism by reform', 'Social democracy, democratic socialism and market socialism'],
   ['Liberation movements', 'Feminist, Black radical, anti-colonial and queer thought'],

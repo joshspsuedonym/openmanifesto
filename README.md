@@ -11,14 +11,17 @@ Short lessons on Marxism, anarchism, accelerationism and the wider left. It runs
 
 ## What's in it
 
-- **Foundations:** eight lessons with 34 questions, on class, profit, history, anarchism, accelerationism, reform or revolution, the wider left, and what happened in practice.
+- **Foundations:** 8 lessons on class, profit, history, anarchism, accelerationism, reform or revolution, the wider left, and what happened in practice.
+- **Anarchism:** 24 lessons on the idea, the founders, the main currents, the history, how it might work, and the arguments against it.
 - **Guide:** 55 traditions in eight families, with search.
-- **Sources:** all 15 quotations, each linked to the full text.
-- **Practice:** a unit test, and a list of the questions you missed.
+- **Sources:** all 38 quotations, each linked to the full text.
+- **Practice:** a checkpoint for each unit, a list of the questions you missed, a daily goal and a streak. Nothing is locked.
 
 Lessons include the main objections to each idea and the record of communist states. A few guide entries, such as right and militant accelerationism, are not left-wing. They are there because they share a name with ideas that are.
 
-Courses on each tradition are planned but not written.
+Six more courses are planned but not written.
+
+The look is shared with [OpenLingo](https://github.com/joshspsuedonym/openlingo).
 
 ## Use it
 
