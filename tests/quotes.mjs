@@ -7,8 +7,10 @@ let bad = 0;
 await Promise.all([...new Set(quotes.map(q => q.s))].map(async id => {
   const g = S[id][3].match(/gutenberg\.org\/ebooks\/(\d+)/), url = g ? `https://www.gutenberg.org/cache/epub/${g[1]}/pg${g[1]}.txt` : S[id][3];
   let t;
-  try { const r = await fetch(url, { signal: AbortSignal.timeout(45000) }); if (!r.ok) throw new Error(r.status); t = text(await r.text()); }
-  catch (e) { bad++; return console.log('COULD NOT FETCH', id, e.message); }
+  for (let n = 1; t === undefined; n++) {
+    try { const r = await fetch(url, { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(r.status); t = text(await r.text()); }
+    catch (e) { if (n === 3) { bad++; return console.log('COULD NOT FETCH', id, e.message); } await new Promise(r => setTimeout(r, n * 6000)); } // busy sites often answer on a later try
+  }
   for (const q of quotes.filter(q => q.s === id)) { const ok = t.includes(norm(q.q)); if (!ok) bad++; console.log(ok ? 'ok      ' : 'NOT FOUND', id, '|', q.q.slice(0, 60)); }
 }));
 console.log(`${quotes.length} quotations, ${bad} problems`);

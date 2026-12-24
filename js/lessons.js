@@ -116,7 +116,6 @@ window.OM_LESSONS = [
 window.OM_PLANNED = [
   ['Marx and Engels', 'The Manifesto, Capital and the state'],
   ['Marxism after Marx', 'Lenin, Luxemburg, Trotsky, Gramsci, Mao and the arguments between them'],
-  ['Accelerationism', 'Marx on machines, Deleuze and Guattari, Land, and the left and right strands'],
   ['Socialism by reform', 'Social democracy, democratic socialism and market socialism'],
   ['Liberation movements', 'Feminist, Black radical, anti-colonial and queer thought'],
   ['Ecology', 'Social ecology, eco-socialism and degrowth'],
