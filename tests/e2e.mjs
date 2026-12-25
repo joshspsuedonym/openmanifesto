@@ -66,7 +66,8 @@ async function looks(name, o) {
   await p.close();
 }
 const jobs = [...C.map((c, i) => () => wholeCourse(c, i === 0)), pagesWork, () => looks('desktop', {}), () => looks('mid', { viewport: { width: 760, height: 900 } }), () => looks('phone', { viewport: { width: 360, height: 760 } }), () => looks('dark', { colorScheme: 'dark' })];
-await Promise.all(jobs.map(j => j().catch(e => fail(e.message.split('\n').slice(0, 3).join(' ')))));
+// five at a time: all at once can overload a busy computer and cause false timeouts
+await Promise.all(Array.from({ length: 5 }, async () => { for (let j; (j = jobs.shift());) await j().catch(e => fail(e.message.split('\n').slice(0, 3).join(' '))); }));
 await b.close();
 console.log(errs.length ? `${errs.length} problems` : 'every lesson and checkpoint, practice, guide and layouts passed');
 process.exit(errs.length ? 1 : 0);
