@@ -13,6 +13,7 @@
     { id: 'accl', t: 'Accelerationism', d: 'Through technology and out the other side? Four camps and their critics', c: ['#0b6a92', '#0b6a92', 'linear-gradient(#0b6a92,#0b6a92)'], u: window.OM_ACCELERATIONISM },
     { id: 'lib', t: 'Liberation movements', d: 'Feminist, Black radical, anti-colonial, queer and disability thought', c: ['#6d3bb0', '#6d3bb0', 'linear-gradient(#6d3bb0,#6d3bb0)'], u: window.OM_LIBERATION },
     { id: 'eco', t: 'Ecology', d: 'Soil, commons, climate and the green left', c: ['#2f7d32', '#2f7d32', 'linear-gradient(#2f7d32,#2f7d32)'], u: window.OM_ECOLOGY },
+    { id: 'union', t: 'Unions and strikes', d: 'From Tolpuddle to the app: how workers combine, win and lose', c: ['#8a5a00', '#8a5a00', 'linear-gradient(#8a5a00,#8a5a00)'], u: window.OM_UNIONS },
   ];
   window.OM_LESSONS = window.OM_COURSES.flatMap(c => c.u.flatMap(u => u.l));
 }

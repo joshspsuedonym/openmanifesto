@@ -63,7 +63,7 @@ window.OM_GUIDE = [
   ['acc', 'Left accelerationism', '2010s', 'Take over capitalism’s technology and automation and use it to go beyond capitalism.', 'Nick Srnicek, Alex Williams'],
   ['acc', 'Xenofeminism', '2010s', 'Use technology to abolish gender as a system of power. Its authors do not call themselves accelerationists.', 'Laboria Cuboniks'],
   ['acc', 'Unconditional accelerationism', '2010s', 'The process has no driver, so nobody can steer or stop it.', 'Online writers drawing on the Ccru'],
-  ['acc', 'Right accelerationism', '1990s', 'Not on the left. Wants capital and technology freed from democracy and equality.', 'Nick Land'],
+  ['acc', 'Right accelerationism', '2010s', 'Not on the left. Wants capital and technology freed from democracy and equality.', 'Nick Land'],
   ['acc', 'Effective accelerationism', '2020s', 'Not on the left. A Silicon Valley movement for faster technology, above all AI.', 'Guillaume Verdon'],
   ['acc', 'Militant accelerationism', '2010s', 'Not on the left. A white supremacist strategy of using terrorism to cause collapse. Listed so you can recognise it.', 'Read researchers, such as the Accelerationism Research Consortium'],
 ];
