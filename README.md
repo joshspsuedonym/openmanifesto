@@ -24,9 +24,10 @@ Short lessons on Marxism, anarchism, accelerationism and the wider left. It runs
 - **Latin America:** 24 lessons on Haiti and Mexico, coups and guerrillas, liberation theology, the disappeared, the pink tide and today’s movements.
 - **Civil liberties:** 24 lessons on free speech, the vote and fair trials, red scares and secret files, what happened when the left took power, and today’s arguments.
 - **Africa:** 24 lessons on colonial rule and resistance, independence, African socialism, apartheid, debt and the movements of today.
-- **Guide:** 55 traditions in eight families, with search.
+- **Guide:** 55 traditions in eight families, linked to the lessons that cover them. The search finds lessons too.
 - **Sources:** every quotation, each linked to the full text.
 - **Practice:** a checkpoint for each unit, a list of the questions you missed, a daily goal and a streak. Nothing is locked.
+- **Links:** every lesson has its own address to share, and a link to report a mistake on GitHub.
 
 Lessons include the main objections to each idea and the record of communist states. A few guide entries, such as right and militant accelerationism, are not left-wing. They are there because they share a name with ideas that are.
 

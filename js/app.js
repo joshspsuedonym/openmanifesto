@@ -1,6 +1,7 @@
 // OpenManifesto: pages, lessons and progress. No libraries, no network requests.
 {
   const SRC = window.OM_SOURCES, C = window.OM_COURSES, F = window.OM_FAMILIES, G = window.OM_GUIDE, KEY = 'openmanifesto', GOAL = 20;
+  const SITE = 'https://joshspsuedonym.github.io/openmanifesto/', REPO = 'https://github.com/joshspsuedonym/openmanifesto';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -23,6 +24,7 @@
   const qs = ls => ls.flatMap(steps).filter(x => isQ(x.s));
   const lessons = window.OM_LESSONS, all = qs(lessons), byId = new Map(all.map(x => [x.id, x]));
   const units = c => c.u.map((u, i) => ({ ...u, cp: `cp-${c.id}-${i + 1}` }));
+  const lesson = id => lessons.find(l => l.id === id), courseOf = l => C.find(c => c.u.some(u => u.l.includes(l)));
   const cpUnit = id => C.flatMap(units).find(u => u.cp === id);
 
   // ---- progress: done = lesson or checkpoint id -> best %, miss = question ids to practise, days = date -> XP ----
@@ -63,9 +65,9 @@
     guide(fam) {
       fam = Object.hasOwn(F, fam) ? fam : '';
       return `<div class="page"><div class="page-h"><h1>Guide to the ideas</h1><p>${G.length} traditions in brief. Dates show roughly when each took shape.</p></div>
-      <input class="search" id="find" type="search" placeholder="Search names, ideas or people" aria-label="Search the guide">
+      <input class="search" id="find" type="search" value="${esc(query)}" placeholder="Search ideas, people or lessons" aria-label="Search the guide and lessons">
       <div class="fams"><button data-fam="" aria-pressed="${!fam}">All</button>${Object.keys(F).map(k => `<button data-fam="${k}" aria-pressed="${k === fam}">${famFlag(k)}${F[k][0]}</button>`).join('')}</div>
-      <div id="list" aria-live="polite">${list(fam, '')}</div></div>`;
+      <div id="list" aria-live="polite">${list(fam)}</div></div>`;
     },
     sources() {
       const used = {};
@@ -74,10 +76,17 @@
       <p class="foot-note">${NOTE}</p><button class="link" id="reset">Reset progress</button></div>`;
     },
   };
-  function list(fam, find) {
-    const f = find.trim().toLowerCase(), hit = G.filter(g => (!fam || g[0] === fam) && (!f || [F[g[0]][0], ...g.slice(1)].join(' ').toLowerCase().includes(f)));
-    if (!hit.length) return `<p class="fam">Nothing matches “${esc(find)}”.</p>`;
-    return Object.keys(F).map(k => { const r = hit.filter(g => g[0] === k); return r.length ? `<div class="fam"><h2>${famFlag(k)}${F[k][0]}</h2><div class="cards">${r.map(g => `<article class="card"><h3>${g[1]}</h3><span class="when">${g[2]}</span><p>${g[3]}</p><p class="muted">Start with: ${g[4]}</p></article>`).join('')}</div></div>` : ''; }).join('');
+  // search ignores case, accents and the difference between straight and curly apostrophes
+  const plain = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/’/g, "'").toLowerCase();
+  const inTitle = lessons.map(l => plain(`${l.t} ${l.d}`)), inText = lessons.map(l => plain(l.s.flatMap(s => [s.h, s.q, s.n, s.w, ...(s.p || []).flat(), ...(s.o || []), ...(SRC[s.s] || []).slice(0, 2)]).filter(Boolean).join(' ')));
+  const lessonLink = l => `<a class="to-lesson" href="#lesson/${l.id}" data-go="${l.id}">${l.t}</a>`;
+  let query = '';
+  function list(fam) {
+    const f = plain(query.trim()), hit = G.filter(g => (!fam || g[0] === fam) && (!f || plain([F[g[0]][0], ...g.slice(1, 5)].join(' ')).includes(f)));
+    const found = f.length > 1 ? [...lessons.filter((l, i) => inTitle[i].includes(f)), ...lessons.filter((l, i) => !inTitle[i].includes(f) && inText[i].includes(f))] : [], MAX = 12;
+    if (!hit.length && !found.length) return `<p class="fam">Nothing matches “${esc(query)}”.</p>`;
+    return Object.keys(F).map(k => { const r = hit.filter(g => g[0] === k); return r.length ? `<div class="fam"><h2>${famFlag(k)}${F[k][0]}</h2><div class="cards">${r.map(g => `<article class="card"><h3>${g[1]}</h3><span class="when">${g[2]}</span><p>${g[3]}</p><p class="muted">Start with: ${g[4]}</p>${g[5] ? `<div class="to-lessons"><b>Lessons</b>${g[5].split(' ').map(id => lessonLink(lesson(id))).join('')}</div>` : ''}</article>`).join('')}</div></div>` : ''; }).join('')
+      + (found.length ? `<div class="fam found"><h2>Lessons</h2><ul>${found.slice(0, MAX).map(l => `<li>${lessonLink(l)}<span>${l.d} · ${courseOf(l).t}</span></li>`).join('')}</ul>${found.length > MAX ? `<p class="muted">Showing ${MAX} of ${found.length} lessons. Add a word to narrow it down.</p>` : ''}</div>` : '');
   }
   const count = c => { const l = c.u.flatMap(u => u.l); return `${c.u.length}&nbsp;units · ${l.length}&nbsp;lessons · ${qs(l).length}&nbsp;questions`; };
   function welcome() {
@@ -88,7 +97,9 @@
   }
   let first = true;
   function route() {
-    const [p, arg] = location.hash.slice(1).split('/'), page = Object.hasOwn(pages, p) ? p : 'learn', c = course(), s = streak();
+    const [p, arg] = location.hash.slice(1).split('/'), linked = p === 'lesson' && lesson(arg);
+    if (linked) { st.course = courseOf(linked).id; save(); }
+    const page = Object.hasOwn(pages, p) ? p : 'learn', c = course(), s = streak();
     paint();
     if (p === 'courses' || (page === 'learn' && !st.course)) welcome();
     else {
@@ -100,28 +111,39 @@
     }
     if (!first) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
     first = false;
+    if (linked) start(linked.id, '#learn');
   }
   const menu = open => { const m = $('#menu'); if (m) { m.hidden = !open; $('#pick').setAttribute('aria-expanded', open); } };
 
   // ---- lessons ----
   let run = null;
-  function start(id) {
-    const l = lessons.find(x => x.id === id), u = cpUnit(id);
+  // from = the address to go back to; nth = which of the links to this lesson was used, so focus can return to it
+  function start(id, from = run?.from ?? location.hash, nth = 0) {
+    const l = lesson(id), u = cpUnit(id);
     const q = l ? steps(l) : u ? shuffle(u.l.flatMap(x => shuffle(qs([x])).slice(0, 3))) : shuffle(st.miss.map(m => byId.get(m))).slice(0, 12);
     if (!q.length) return;
-    run = { id, kind: l ? 'lesson' : u ? 'cp' : 'miss', steps: q, i: 0, asked: q.filter(x => isQ(x.s)).length, right: 0, seen: new Set(), missed: new Set() };
+    run = { id, from, nth, kind: l ? 'lesson' : u ? 'cp' : 'miss', steps: q, i: 0, asked: q.filter(x => isQ(x.s)).length, right: 0, seen: new Set(), missed: new Set() };
+    if (l) { st.course = courseOf(l).id; save(); paint(); document.title = `${l.t} · OpenManifesto`; }
+    setHash(l ? '#lesson/' + id : from);
     $('#sess').hidden = false; $('#app').inert = true; document.body.classList.add('in-session');
     show();
   }
-  function close() {
-    const id = run?.id; run = null;
+  const setHash = h => history.replaceState(null, '', h || location.pathname + location.search);
+  function close(moved) { // moved = the reader has already gone to another address
+    const { id, from, nth } = run; run = null;
+    if (!moved) setHash(from);
     $('#sess').hidden = true; $('#sess').innerHTML = ''; $('#app').inert = false; document.body.classList.remove('in-session');
     route();
-    const b = $(`[data-go="${id}"]`); if (b && !b.disabled) { b.focus({ preventScroll: true }); if (b.matches('.node')) b.scrollIntoView({ block: 'center' }); }
+    if (run) return; // the new address opened another lesson
+    const bs = $$(`#app [data-go="${id}"]`), b = bs[nth] || bs[0]; if (b && !b.disabled) { b.focus({ preventScroll: true }); if (b.matches('.node, .to-lesson')) b.scrollIntoView({ block: 'center' }); }
   }
+  const tools = title => {
+    const l = lessons.find(x => x.s.includes(run.steps[run.i].s)), body = `Lesson: ${l.t} (${courseOf(l).t})\nStep: ${title}\nLink: ${SITE}#lesson/${l.id}\n\nWhat is wrong?\n\n\nWhere can we check it? (a link or a book)\n`;
+    return `<div class="sx-tools"><button class="link" data-copy="${SITE}#lesson/${l.id}">Copy lesson link</button><a class="link" href="${REPO}/issues/new?title=${encodeURIComponent('Mistake in “' + l.t + '”')}&amp;body=${encodeURIComponent(body)}" target="_blank" rel="noopener">Report a mistake</a></div>`;
+  };
   const frame = (title, body, foot) => {
     const pc = Math.round(run.i / run.steps.length * 100);
-    $('#sess').innerHTML = `<div class="sx-top"><button class="icon-btn" data-x aria-label="Quit">${I.x}</button><div class="bar" role="progressbar" aria-label="Lesson progress" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div></div><div class="sx-main"><div class="sx-inner"><h2 class="sx-title" tabindex="-1">${title}</h2>${body}</div></div><div class="sx-foot" aria-live="polite"><div class="foot-in">${foot}</div></div>`;
+    $('#sess').innerHTML = `<div class="sx-top"><button class="icon-btn" data-x aria-label="Quit">${I.x}</button><div class="bar" role="progressbar" aria-label="Lesson progress" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div></div><div class="sx-main"><div class="sx-inner"><h2 class="sx-title" tabindex="-1">${title}</h2>${body}${tools(title)}</div></div><div class="sx-foot" aria-live="polite"><div class="foot-in">${foot}</div></div>`;
     $('.sx-title').focus();
   };
   const NEXT = '<button class="btn primary" data-next>Continue</button>', CHECK = '<button class="btn primary" data-check disabled>Check</button>';
@@ -160,7 +182,7 @@
     const s = streak(), ids = units(course()).flatMap(u => [...u.l.map(l => l.id), u.cp]), nx = run.kind !== 'miss' && ids[ids.indexOf(run.id) + 1];
     $('#sess').innerHTML = `<div class="end"><div class="end-in"><div class="end-art">${I.trophy}</div><h2 tabindex="-1">${run.kind === 'cp' ? 'Checkpoint complete!' : run.kind === 'miss' ? 'Practice complete!' : 'Lesson complete!'}</h2>${s > had ? `<p class="streak-up">${I.flame}<span>${s}-day streak</span></p>` : ''}
       <div class="stats3"><div><small>XP</small><b>${xp}</b></div><div><small>Right first time</small><b>${pc}%</b></div><div><small>To practise</small><b>${st.miss.length}</b></div></div>
-      <div class="end-btns">${nx ? `<button class="btn primary" data-go="${nx}">Next: ${lessons.find(l => l.id === nx)?.t || 'Checkpoint'}</button>` : ''}<button class="btn ghost" data-x>Back to the path</button></div></div></div>`;
+      <div class="end-btns">${nx ? `<button class="btn primary" data-go="${nx}">Next: ${lesson(nx)?.t || 'Checkpoint'}</button>` : ''}<button class="btn ghost" data-x>Back to the path</button></div></div></div>`;
     $('.end h2').focus();
   }
   function pickMatch(b) {
@@ -188,17 +210,19 @@
   }
 
   document.addEventListener('click', e => {
-    const b = e.target.closest('button');
+    const b = e.target.closest('button, a[data-go]');
     if (!b || b.id !== 'pick') menu(false);
     if (!b || b.disabled) return;
     const d = b.dataset;
+    if (b.matches('a')) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); } // a new tab still works
     if (b.id === 'pick') { menu($('#menu').hidden); if (!$('#menu').hidden) $('#menu button').focus(); return; }
     if ('course' in d) { st.course = d.course; save(); if (['', '#learn'].includes(location.hash)) route(); else location.hash = 'learn'; return; }
-    if ('go' in d) return start(d.go);
-    if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#list').innerHTML = list(d.fam, $('#find').value); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); return; }
+    if ('go' in d) return start(d.go, undefined, run ? 0 : $$(`#app [data-go="${d.go}"]`).indexOf(b));
+    if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#list').innerHTML = list(d.fam); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); return; }
     if (b.id === 'reset') { if (confirm('Delete your scores, streak and practice list on this device?')) { st = { done: {}, miss: [], days: {}, xp: 0, course: st.course }; save(); route(); } return; }
     if (!run) return;
     if ('x' in d) return close();
+    if ('copy' in d) { const say = t => { b.textContent = t; }; navigator.clipboard ? navigator.clipboard.writeText(d.copy).then(() => say('Link copied'), () => say('Could not copy')) : say('Could not copy'); return; }
     if ('next' in d) { run.i++; return show(); }
     if (run.answered) return;
     if ('o' in d) { sel(b); $('[data-check]').disabled = false; return; }
@@ -210,18 +234,18 @@
     }
     if ('check' in d) check();
   });
-  document.addEventListener('input', e => { if (e.target.id === 'find') $('#list').innerHTML = list($('.fams [aria-pressed=true]').dataset.fam, e.target.value); });
+  document.addEventListener('input', e => { if (e.target.id === 'find') { query = e.target.value; $('#list').innerHTML = list($('.fams [aria-pressed=true]').dataset.fam); } });
   document.addEventListener('keydown', e => {
     if (!run) { if (e.key === 'Escape' && $('#menu') && !$('#menu').hidden) { menu(false); $('#pick').focus(); } return; }
     if (e.key === 'Escape') return close();
     if (/^[1-3]$/.test(e.key) && !run.answered && !e.metaKey && !e.ctrlKey && !e.altKey) return $$('#sess [data-o]')[e.key - 1]?.click();
-    if (e.key === 'Enter' && !e.target.closest('a, [data-x], [data-next], [data-check], [data-go]')) { const b = $('[data-check]:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } return; }
+    if (e.key === 'Enter' && !e.target.closest('a, [data-x], [data-next], [data-check], [data-go], [data-copy]')) { const b = $('[data-check]:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } return; }
     if (e.key === 'Tab') { // keep focus inside the lesson
       const f = $$('#sess button:not(:disabled), #sess a'), a = document.activeElement;
       if (e.shiftKey ? a === f[0] || a.tagName === 'H2' : a === f.at(-1)) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); }
     }
   });
-  addEventListener('hashchange', () => { if (run) close(); else route(); });
+  addEventListener('hashchange', () => { query = ''; if (run) close(true); else route(); });
   route();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

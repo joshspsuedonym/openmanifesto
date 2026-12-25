@@ -270,6 +270,14 @@ kbd { font: 600 12px/1 var(--font); color: var(--mute); border: 1.5px solid var(
 .srcs a, .quote a { text-decoration: underline; }
 .sx-inner p { margin: 0; font-size: 19px; }
 .sx-inner .hint { font-size: 15px; color: var(--mute); }
+.to-lessons { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 8px; }
+.to-lessons b { font-size: 14px; }
+.to-lesson { display: inline-flex; align-items: center; min-height: 44px; color: var(--cctx); font-weight: 600; font-size: 15px; text-decoration: underline; }
+.found ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.found li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.found li span { color: var(--mute); font-size: 15px; }
+.sx-tools { display: flex; flex-wrap: wrap; gap: 0 20px; color: var(--mute); }
+a.link { display: inline-flex; align-items: center; }
 .sx-title { outline: none; }
 .quote { margin: 0; padding: 22px 24px; border-radius: 18px; background: var(--cc); color: #fff; box-shadow: 0 5px 0 var(--ccd); }
 .quote p { font-size: clamp(20px, 3.2vw, 25px); font-weight: 600; line-height: 1.38; }
