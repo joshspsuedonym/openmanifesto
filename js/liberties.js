@@ -71,7 +71,7 @@ window.OM_LIBERTIES = [
     { k: 'card', h: 'Two sisters', p: ['In 1942 two young sisters, Marie and Gathie Barnett, were sent home from school in West Virginia. As Jehovah’s Witnesses they would not salute the flag. Mobs had been attacking Witnesses across the country.'] },
     { k: 'quote', s: 'barn', q: 'no official, high or petty, can prescribe what shall be orthodox in politics, nationalism, religion, or other matters of opinion', n: 'The Supreme Court in June 1943, in the middle of the war. It overturned its own ruling of three years before.' },
     { k: 'mc', q: 'Why is it telling that a small, unpopular religion won this case?', o: ['Their stubbornness widened freedom for all others', 'Their numbers made them a danger to the government', 'Their leaders had been given seats on the court'], w: 'In Nazi Germany more than a thousand Witnesses died for refusing the same kind of oath.' },
-    { k: 'quote', s: 'whit', q: 'Men feared witches and burnt women.', n: 'Justice Louis Brandeis in 1927. A Communist organiser, Anita Whitney, had been convicted for joining a party.' },
+    { k: 'quote', s: 'whit', q: 'Men feared witches and burnt women.', n: 'Justice Louis Brandeis in 1927. A Communist organiser, Anita Whitney, had been convicted for helping to found a party.' },
     { k: 'mc', q: 'What cure did Brandeis suggest for harmful speech, if there is time to answer it?', o: ['More speech', 'Longer trials', 'Fewer papers'], w: 'He added that only an emergency can justify silencing people. Who decides what is an emergency?' },
   ] },
 ] },
@@ -99,7 +99,7 @@ window.OM_LIBERTIES = [
   ] },
   { id: 'v-kids', t: 'Law from below', d: 'Boycotts, sit-ins and the courts', s: [
     { k: 'card', h: 'Claudette Colvin', p: ['On 2 March 1955 Claudette Colvin, aged 15, refused to give up her bus seat in Montgomery, Alabama. That was nine months before Rosa Parks. She was one of four women whose lawsuit ended segregation on the city’s buses.'] },
-    { k: 'mc', q: 'Local leaders did not build a campaign around Colvin. Why?', o: ['They feared that a poor teenager would be attacked', 'They believed that she had made up the whole story', 'They wanted buses to remain segregated by the law'], w: 'She soon became pregnant as well. Colvin herself spoke openly later about how class and skin colour played a part.' },
+    { k: 'mc', q: 'Local leaders did not build a campaign around Colvin. Why?', o: ['They feared that a poor teenager would be attacked', 'They believed that she had made up the whole story', 'They wanted buses to remain segregated by the law'], w: 'She soon became pregnant as well. Colvin, who died in January 2026, spoke openly later about how class and skin colour played a part.' },
     { k: 'card', h: 'Breaking the law openly', p: ['Civil disobedience means breaking a law in public, without violence, and accepting the punishment. It says: this law is wrong, and I respect my neighbours enough to face the court.'] },
     { k: 'mc', q: 'How does this differ from ordinary crime?', o: ['It is done in the open to change a wrong', 'It is done in secret for a private gain', 'It is done by people who hate all laws'], w: 'Critics answer that anyone can call their cause just, including the far right.' },
     { k: 'mc', q: 'Many protesters now honoured with statues were once called what?', o: ['Criminals and troublemakers', 'Heroes by most newspapers', 'Too polite to be effective'], w: 'In 1966 most Americans had an unfavourable view of Martin Luther King, according to a Gallup poll.' },
@@ -154,7 +154,7 @@ window.OM_LIBERTIES = [
   { id: 'v-flynn', t: 'The expelled founder', d: 'Double standards', s: [
     { k: 'card', h: 'New York, 1940', p: ['Elizabeth Gurley Flynn, the heroine of Spokane, had helped to found the ACLU. She joined the Communist Party in 1936. In 1940, after Stalin’s pact with Hitler, the ACLU threw her off its board for it.'] },
     { k: 'mc', q: 'What was awkward about this decision?', o: ['A free speech group punished a political opinion', 'A free speech group had never held any elections', 'A free speech group had asked her to be its spy'], w: 'In 1976, twelve years after her death, the ACLU reversed the decision.' },
-    { k: 'card', h: 'The other side', p: ['In 1941 the US government jailed Trotskyists under the Smith Act, which made it a crime to advocate overthrowing the government. The Communist Party approved. From 1949 the same law was used to jail Communist leaders. Flynn herself served over two years.'] },
+    { k: 'card', h: 'The other side', p: ['In 1941 the US government put Trotskyists on trial under the Smith Act, which made it a crime to advocate overthrowing the government. The Communist Party approved. From 1949 the same law was used to jail Communist leaders. Flynn herself served over two years.'] },
     { k: 'mc', q: 'What do the two stories share?', o: ['Each defended rights for its own side only', 'Each refused to have anything to do with law', 'Each believed that the other was in the right'], w: 'The test of a principle is whether you keep it when it helps your rival.' },
     { k: 'order', q: 'Put these in order, earliest first', o: ['Spokane free speech fight', 'ACLU founded', 'Flynn expelled by the ACLU', 'Media burglary'], w: '1909, 1920, 1940 and 1971.' },
   ] },
