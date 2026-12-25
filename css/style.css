@@ -256,8 +256,8 @@ kbd { font: 600 12px/1 var(--font); color: var(--mute); border: 1.5px solid var(
 .foot-note { margin-top: 44px; color: var(--mute); font-size: 14px; max-width: 64ch; }
 .search { display: block; width: 100%; max-width: 460px; min-height: 48px; padding: 10px 16px; border: 2px solid light-dark(#8d8a83, #6d7380); border-radius: 14px; background: var(--bg); }
 .fams { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
-.fams button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); font-weight: 600; font-size: 15px; }
-.fams button[aria-pressed=true] { border-color: var(--cc); background: var(--cct); color: var(--cctx); }
+.fams button, .fams a { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); font-weight: 600; font-size: 15px; }
+.fams button[aria-pressed=true], .fams a[aria-current] { border-color: var(--cc); background: var(--cct); color: var(--cctx); }
 .fams .flag { width: 24px; height: 16px; }
 .fam { margin-top: 28px; }
 .fam > h2 { display: flex; align-items: center; gap: 12px; font-size: 22px; margin-bottom: 12px; }
@@ -298,6 +298,30 @@ a.link { display: inline-flex; align-items: center; }
 .path-card h2 { font-size: 20px; }
 .path-card small { display: block; margin-top: 6px; }
 .wel-paths b { font-size: 20px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 2px solid var(--line); }
+.tabs a { display: inline-flex; align-items: center; min-height: 48px; padding: 6px 14px; margin-bottom: -2px; border-bottom: 3px solid transparent; font-weight: 600; color: var(--mute); text-decoration: none; }
+.tabs a[aria-current] { color: var(--cctx); border-color: var(--cctx); }
+.voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 14px; }
+.voices .card { display: flex; flex-direction: column; }
+.voices h2, .sum h2 { font-size: 20px; }
+.voices .card > p, .sum p { font-size: 16px; }
+.hard { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--bg2); }
+.hard b { font-size: 14px; color: var(--mute); }
+.hard p { margin-top: 2px; }
+.voices .to-lessons { margin-top: auto; padding-top: 8px; }
+.sum { margin-top: 14px; }
+.era { margin-top: 32px; }
+.era h2 { font-size: 22px; }
+.era ol { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+.era li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 20px; padding: 12px 0 4px; border-top: 2px solid var(--line); }
+.era li p { margin: 0; max-width: 60ch; }
+.words { display: grid; margin: 0; }
+.words > div { padding: 14px 0 6px; border-top: 2px solid var(--line); }
+.words dt { font-weight: 700; font-size: 18px; }
+.words dd { margin: 2px 0 0; max-width: 68ch; }
+.words .to-lesson { display: flex; width: fit-content; }
+.term { display: inline; border: 0; padding: 0; background: none; font: inherit; text-decoration: underline dotted 2px var(--cctx); text-underline-offset: 5px; }
+.sx-inner .def { font-size: 16px; padding: 12px 14px; border-radius: 12px; background: var(--bg2); }
 .path-top { display: grid; justify-items: start; gap: 6px; max-width: 460px; margin-bottom: 24px; }
 .path-top .meter { width: 100%; margin: 0; }
 .path-top .btn { margin-top: 10px; }
@@ -308,5 +332,5 @@ a.link { display: inline-flex; align-items: center; }
 .route .to-lesson { font-size: 18px; }
 .route p { margin: -6px 0 0; color: var(--mute); font-size: 15px; }
 @media (max-width: 1040px) { .side .extra { display: none; } }
-@media (max-width: 760px) { .side .card:first-child { grid-column: 1 / -1; } .welcome .logo span { display: inline; } .top-in { gap: 8px; } .side { grid-template-columns: 1fr 1fr; } .course-wrap .course-btn { padding: 6px 10px; } .menu { left: -48px; width: calc(100vw - 16px); max-width: 340px; } .menu button { padding: 6px 12px; } }
+@media (max-width: 760px) { .era li { grid-template-columns: minmax(0, 1fr); } .side .card:first-child { grid-column: 1 / -1; } .welcome .logo span { display: inline; } .top-in { gap: 8px; } .side { grid-template-columns: 1fr 1fr; } .course-wrap .course-btn { padding: 6px 10px; } .menu { left: -48px; width: calc(100vw - 16px); max-width: 340px; } .menu button { padding: 6px 12px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

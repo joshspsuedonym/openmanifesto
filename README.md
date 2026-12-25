@@ -28,6 +28,8 @@ Short lessons on Marxism, anarchism, accelerationism and the wider left. It runs
 - **Guide:** 55 traditions in eight families, linked to the lessons that cover them. The search finds lessons too.
 - **Sources:** every quotation, each linked to the full text.
 - **Learning paths:** 8 short routes through the courses, such as “Marx in a week” and “Why the left splits”.
+- **Debates:** 8 questions, each answered from four sides, with the hardest question for each side.
+- **Timeline and glossary:** 111 dated events and 60 words, each linked to a lesson. Glossary words can be opened inside lessons.
 - **Review:** questions from finished lessons come back after a day, then at longer gaps of up to 90 days.
 - **Practice:** a checkpoint for each unit, a list of the questions you missed, a daily goal and a streak. Nothing is locked.
 - **Links:** every lesson has its own address to share, and a link to report a mistake on GitHub.

@@ -7,6 +7,8 @@
 | `js/courses.js` | The list of courses, their units and colours. |
 | `js/guide.js` | Families and guide entries. |
 | `js/paths.js` | Learning paths: short routes through lessons from any course. |
+| `js/debates.js` | Debates. The cases are in our own words and never presented as quotations. |
+| `js/timeline.js`, `js/words.js` | The timeline and the glossary. Each date must appear in the lesson it links to. |
 | `js/app.js` | Pages, lessons, scoring and progress (`localStorage`). |
 | `css/style.css` | Shares its look with OpenLingo. OpenManifesto's own rules are at the end. |
 | `sw.js` | Offline cache. Change `V` whenever a file changes. |

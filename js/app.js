@@ -1,6 +1,6 @@
 // OpenManifesto: pages, lessons and progress. No libraries, no network requests.
 {
-  const SRC = window.OM_SOURCES, C = window.OM_COURSES, F = window.OM_FAMILIES, G = window.OM_GUIDE, P = window.OM_PATHS, KEY = 'openmanifesto', GOAL = 20;
+  const SRC = window.OM_SOURCES, C = window.OM_COURSES, F = window.OM_FAMILIES, G = window.OM_GUIDE, P = window.OM_PATHS, D = window.OM_DEBATES, EV = window.OM_EVENTS, ERAS = window.OM_ERAS, W = window.OM_WORDS, KEY = 'openmanifesto', GOAL = 20;
   const SITE = 'https://joshspsuedonym.github.io/openmanifesto/', REPO = 'https://github.com/joshspsuedonym/openmanifesto';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -16,6 +16,7 @@
     book: svg('M4 4.5C6.5 3.5 9.5 3.6 12 5.2c2.5-1.6 5.5-1.7 8-.7V19c-2.5-1-5.5-.9-8 .7-2.5-1.6-5.5-1.7-8-.7z'),
     lines: svg('M4 4.5h16v2.6H4zm0 4.8h10v2.6H4zm0 4.8h16v2.6H4zm0 4.8h10v2.6H4z'),
     signs: svg('M11 2h2v2h5l3 3-3 3h-5v2h6v6h-6v4h-2v-4H6l-3-3 3-3h5v-2H5V4h6z'),
+    talk: svg('M3 3h13v9H8l-3.5 3v-3H3zm15 5h3v9h-1.5v3L16 17h-6v-3h8z'),
     check: svg('m5 12.5 4.5 4.5L19 7.5', 3.2), chev: svg('m7 10 5 5 5-5', 2.4), x: svg('M6 6l12 12M18 6 6 18', 2.6),
   };
 
@@ -118,9 +119,28 @@
         <div class="path-top">${bar(p)}${next ? `<button class="btn primary" data-go="${next}">${done(p) ? 'Continue' : 'Start'}</button>` : '<p class="ok-text">You have finished this path.</p>'}</div>
         <ol class="route">${p.l.map((l, i) => { const x = lesson(l), ok = l in st.done; return `<li class="${ok ? 'done' : ''}"><span class="num">${ok ? I.check : i + 1}</span><div>${lessonLink(x)}<span class="sr">${ok ? ' (done)' : ''}</span><p>${x.d} · ${courseOf(x).t}</p></div></li>`; }).join('')}</ol></div>`;
     },
+    debates(id) {
+      const x = D.find(d => d.id === id);
+      if (!x) return `<div class="page"><div class="page-h"><h1>Debates</h1><p>One question, four answers. Each case is put as a supporter would put it, in our words, and then gets a hard question.</p></div>
+        <div class="cards">${D.map(d => `<a class="card path-card" href="#debates/${d.id}"><h2>${d.q}</h2><p>${d.d}</p></a>`).join('')}</div></div>`;
+      return `<div class="page"><a class="link" href="#debates">All debates</a><div class="page-h"><h1>${x.q}</h1><p>${x.d}</p></div>
+        <div class="voices">${x.v.map(([who, say, hard, ids]) => `<article class="card"><h2>${who}</h2><p>${say}</p><div class="hard"><b>The hardest question for them</b><p>${hard}</p></div>${toLessons(ids)}</article>`).join('')}</div>
+        <div class="card sum"><h2>Where they really differ</h2><p>${x.s}</p></div></div>`;
+    },
+    timeline(i) {
+      i = ERAS[i] ? +i : -1;
+      const year = e => +e[0].match(/\d{4}/)[0], era = e => ERAS.findLastIndex(x => year(e) >= x[1]);
+      return `<div class="page">${tabs('timeline')}<div class="page-h"><h1>Timeline</h1><p>${EV.length} moments from the lessons, in order.</p></div>
+        <nav class="fams" aria-label="Period"><a href="#timeline" ${i < 0 ? 'aria-current="true"' : ''}>All</a>${ERAS.map((e, k) => `<a href="#timeline/${k}" ${k === i ? 'aria-current="true"' : ''}>${e[0]}</a>`).join('')}</nav>
+        ${ERAS.map((e, k) => i < 0 || i === k ? `<section class="era"><h2>${e[0]}</h2><ol>${EV.filter(v => era(v) === k).map(([d, t, l]) => `<li><b>${d}</b><div><p>${t}</p>${lessonLink(lesson(l))}</div></li>`).join('')}</ol></section>` : '').join('')}</div>`;
+    },
+    words() {
+      return `<div class="page">${tabs('words')}<div class="page-h"><h1>Glossary</h1><p>${W.length} words in plain English. In lessons, choose a word with a dotted line to see its meaning.</p></div>
+        <dl class="words">${W.map(([w, m, l]) => `<div><dt>${w[0].toUpperCase() + w.slice(1)}</dt><dd>${m} ${lessonLink(lesson(l))}</dd></div>`).join('')}</dl></div>`;
+    },
     guide(fam) {
       fam = Object.hasOwn(F, fam) ? fam : '';
-      return `<div class="page"><div class="page-h"><h1>Guide to the ideas</h1><p>${G.length} traditions in brief. Dates show roughly when each took shape.</p></div>
+      return `<div class="page">${tabs('guide')}<div class="page-h"><h1>Guide to the ideas</h1><p>${G.length} traditions in brief. Dates show roughly when each took shape.</p></div>
       <input class="search" id="find" type="search" value="${esc(query)}" placeholder="Search ideas, people or lessons" aria-label="Search the guide and lessons">
       <div class="fams"><button data-fam="" aria-pressed="${!fam}">All</button>${Object.keys(F).map(k => `<button data-fam="${k}" aria-pressed="${k === fam}">${famFlag(k)}${F[k][0]}</button>`).join('')}</div>
       <div id="list" aria-live="polite">${list(fam)}</div></div>`;
@@ -136,12 +156,26 @@
   const plain = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/’/g, "'").toLowerCase();
   const inTitle = lessons.map(l => plain(`${l.t} ${l.d}`)), inText = lessons.map(l => plain(l.s.flatMap(s => [s.h, s.q, s.n, s.w, ...(s.p || []).flat(), ...(s.o || []), ...(SRC[s.s] || []).slice(0, 2)]).filter(Boolean).join(' ')));
   const lessonLink = l => `<a class="to-lesson" href="#lesson/${l.id}" data-go="${l.id}">${l.t}</a>`;
+  const toLessons = ids => `<div class="to-lessons"><b>Lessons</b>${ids.split(' ').map(id => lessonLink(lesson(id))).join('')}</div>`;
+  const tabs = on => `<nav class="tabs" aria-label="Guide">${[['guide', 'Ideas'], ['timeline', 'Timeline'], ['words', 'Glossary']].map(([id, t]) => `<a href="#${id}" ${id === on ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+  // glossary words in lesson text: the first use on each card opens the meaning, except in the lesson that teaches the word
+  const forms = new Map(W.flatMap((w, i) => w[3].split(',').filter(Boolean).map(f => [f.toLowerCase(), i])));
+  const wordRe = new RegExp(`(?<![\\p{L}-])(?:${[...forms.keys()].sort((a, b) => b.length - a.length).join('|')})(?![\\p{L}-])`, 'giu');
+  function gloss(texts, id) {
+    const seen = new Set();
+    return texts.map(t => `<p>${t.split(/(<[^>]+>)/).map((part, i) => i % 2 ? part : part.replace(wordRe, m => {
+      const n = forms.get(m.toLowerCase());
+      if (seen.has(n) || W[n][2] === id) return m;
+      seen.add(n);
+      return `<button class="term" data-term="${n}" aria-expanded="false">${m}</button>`;
+    })).join('')}</p>`).join('');
+  }
   let query = '';
   function list(fam) {
     const f = plain(query.trim()), hit = G.filter(g => (!fam || g[0] === fam) && (!f || plain([F[g[0]][0], ...g.slice(1, 5)].join(' ')).includes(f)));
     const found = f.length > 1 ? [...lessons.filter((l, i) => inTitle[i].includes(f)), ...lessons.filter((l, i) => !inTitle[i].includes(f) && inText[i].includes(f))] : [], MAX = 12;
     if (!hit.length && !found.length) return `<p class="fam">Nothing matches “${esc(query)}”.</p>`;
-    return Object.keys(F).map(k => { const r = hit.filter(g => g[0] === k); return r.length ? `<div class="fam"><h2>${famFlag(k)}${F[k][0]}</h2><div class="cards">${r.map(g => `<article class="card"><h3>${g[1]}</h3><span class="when">${g[2]}</span><p>${g[3]}</p><p class="muted">Start with: ${g[4]}</p>${g[5] ? `<div class="to-lessons"><b>Lessons</b>${g[5].split(' ').map(id => lessonLink(lesson(id))).join('')}</div>` : ''}</article>`).join('')}</div></div>` : ''; }).join('')
+    return Object.keys(F).map(k => { const r = hit.filter(g => g[0] === k); return r.length ? `<div class="fam"><h2>${famFlag(k)}${F[k][0]}</h2><div class="cards">${r.map(g => `<article class="card"><h3>${g[1]}</h3><span class="when">${g[2]}</span><p>${g[3]}</p><p class="muted">Start with: ${g[4]}</p>${g[5] ? toLessons(g[5]) : ''}</article>`).join('')}</div></div>` : ''; }).join('')
       + (found.length ? `<div class="fam found"><h2>Lessons</h2><ul>${found.slice(0, MAX).map(l => `<li>${lessonLink(l)}<span>${l.d} · ${courseOf(l).t}</span></li>`).join('')}</ul>${found.length > MAX ? `<p class="muted">Showing ${MAX} of ${found.length} lessons. Add a word to narrow it down.</p>` : ''}</div>` : '');
   }
   const count = c => { const l = c.u.flatMap(u => u.l); return `${c.u.length}&nbsp;units · ${l.length}&nbsp;lessons · ${qs(l).length}&nbsp;questions`; };
@@ -156,15 +190,15 @@
   function route() {
     const [p, arg] = location.hash.slice(1).split('/'), linked = p === 'lesson' && lesson(arg);
     if (linked) st.course = courseOf(linked).id; // start() saves the selection
-    const page = Object.hasOwn(pages, p) ? p : 'learn', c = course(), s = streak();
+    const page = Object.hasOwn(pages, p) ? p : 'learn', c = course(), s = streak(), tab = page === 'timeline' || page === 'words' ? 'guide' : page;
     paint();
     if (p === 'courses' || (page === 'learn' && !st.course)) welcome();
     else {
       $('#app').innerHTML = `<header class="top"><div class="top-in"><a class="logo" href="#courses" aria-label="OpenManifesto, all courses">${I.flag}<span>OpenManifesto</span></a>
         <div class="course-wrap"><button class="course-btn" id="pick" aria-haspopup="true" aria-expanded="false" aria-label="Course: ${c.t}. Change course">${flag(c.c[2])}<span>${c.t}</span>${I.chev}</button><div class="menu" id="menu" hidden>${C.map(x => `<button data-course="${x.id}" class="${x === c ? 'on' : ''}">${flag(x.c[2])}<span><b>${x.t}</b><small>${count(x)}</small></span></button>`).join('')}</div></div>
         <div class="stats"><span class="stat streak ${st.days[day()] ? 'on' : ''}" title="Day streak">${I.flame}<b>${s}</b></span><span class="stat xp" title="Total XP">${I.bolt}<b>${st.xp}</b></span></div></div></header>
-        <div class="shell"><nav class="nav" aria-label="Main">${[['learn', 'Learn', I.path], ['paths', 'Paths', I.signs], ['guide', 'Guide', I.lines], ['sources', 'Sources', I.book]].map(([id, t, i]) => `<a href="#${id}" class="${id === page ? 'on' : ''}" ${id === page ? 'aria-current="page"' : ''}>${i}<span>${t}</span></a>`).join('')}</nav><main class="main" id="main" tabindex="-1">${pages[page](arg)}</main></div>`;
-      document.title = page === 'learn' ? `${c.t} · OpenManifesto` : `${{ guide: 'Guide', sources: 'Sources', paths: P.find(x => x.id === arg)?.t || 'Learning paths' }[page]} · OpenManifesto`;
+        <div class="shell"><nav class="nav" aria-label="Main">${[['learn', 'Learn', I.path], ['paths', 'Paths', I.signs], ['debates', 'Debates', I.talk], ['guide', 'Guide', I.lines], ['sources', 'Sources', I.book]].map(([id, t, i]) => `<a href="#${id}" class="${id === tab ? 'on' : ''}" ${id === tab ? 'aria-current="page"' : ''}>${i}<span>${t}</span></a>`).join('')}</nav><main class="main" id="main" tabindex="-1">${pages[page](arg)}</main></div>`;
+      document.title = page === 'learn' ? `${c.t} · OpenManifesto` : `${{ guide: 'Guide', sources: 'Sources', timeline: 'Timeline', words: 'Glossary', debates: D.find(x => x.id === arg)?.q || 'Debates', paths: P.find(x => x.id === arg)?.t || 'Learning paths' }[page]} · OpenManifesto`;
     }
     if (!first) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
     first = false;
@@ -206,10 +240,10 @@
   const NEXT = '<button class="btn primary" data-next>Continue</button>', CHECK = '<button class="btn primary" data-check disabled>Check</button>';
   function show() {
     if (run.i >= run.steps.length) return finish();
-    const { s } = run.steps[run.i];
+    const { s } = run.steps[run.i], own = lessons.find(l => l.s.includes(s)).id;
     run.answered = false; run.pick = null;
-    if (s.k === 'card') return frame(s.h, s.p.map(p => `<p>${p}</p>`).join(''), NEXT);
-    if (s.k === 'quote') { const [who, t, y, u] = SRC[s.s]; return frame('In their own words', `<blockquote class="quote"><p>“${s.q}”</p><footer>${who}, <a href="${u}" target="_blank" rel="noopener">${t}</a> (${y})</footer></blockquote><p>${s.n}</p>`, NEXT); }
+    if (s.k === 'card') return frame(s.h, gloss(s.p, own), NEXT);
+    if (s.k === 'quote') { const [who, t, y, u] = SRC[s.s]; return frame('In their own words', `<blockquote class="quote"><p>“${s.q}”</p><footer>${who}, <a href="${u}" target="_blank" rel="noopener">${t}</a> (${y})</footer></blockquote>${gloss([s.n], own)}`, NEXT); }
     if (s.k === 'mc') return frame(s.q, `<div class="opts">${shuffle(s.o).map((o, i) => `<button class="opt" data-o="${esc(o)}" aria-pressed="false"><kbd>${i + 1}</kbd><span>${o}</span></button>`).join('')}</div>`, CHECK);
     if (s.k === 'match') {
       run.left = s.p.length; run.slip = false;
@@ -250,7 +284,7 @@
     $('#sess').innerHTML = `<div class="end"><div class="end-in"><div class="end-art">${I.trophy}</div><h2 tabindex="-1">${run.kind === 'cp' ? 'Checkpoint complete!' : run.kind === 'miss' ? 'Practice complete!' : run.kind === 'review' ? 'Review complete!' : 'Lesson complete!'}</h2>${s > had ? `<p class="streak-up">${I.flame}<span>${s}-day streak</span></p>` : ''}
       <div class="stats3"><div><small>XP</small><b>${xp}</b></div><div><small>Right first time</small><b>${pc}%</b></div><div><small>To practise</small><b>${st.miss.length}</b></div></div>
       ${pc < 100 && st.miss.length ? `<p class="muted">${PRACTICE_NOTE}</p>` : ''}
-      <div class="end-btns">${nx ? `<button class="btn primary" data-go="${nx}">Next: ${lesson(nx)?.t || 'Checkpoint'}</button>` : ''}<button class="btn ghost" data-x>${page === 'guide' ? 'Back to the guide' : way ? 'Back to the learning path' : 'Back to the path'}</button></div></div></div>`;
+      <div class="end-btns">${nx ? `<button class="btn primary" data-go="${nx}">Next: ${lesson(nx)?.t || 'Checkpoint'}</button>` : ''}<button class="btn ghost" data-x>${{ guide: 'Back to the guide', timeline: 'Back to the timeline', words: 'Back to the glossary', debates: 'Back to the debate' }[page] || (way ? 'Back to the learning path' : 'Back to the path')}</button></div></div></div>`;
     $('.end h2').focus();
   }
   function pickMatch(b) {
@@ -290,6 +324,12 @@
     if (b.id === 'reset') { if (confirm('Delete your scores, streak, reviews and practice list on this device?')) { const course = st.course; save(data => Object.assign(data, emptyProgress(), { course })); route(); } return; }
     if (!run) return;
     if ('x' in d) return close();
+    if ('term' in d) {
+      const p = b.closest('p'), open = b.getAttribute('aria-expanded') === 'true';
+      $$('#sess .def').forEach(x => x.remove()); $$('#sess .term').forEach(x => x.setAttribute('aria-expanded', false));
+      if (!open) { const [w, m] = W[d.term]; b.setAttribute('aria-expanded', true); p.insertAdjacentHTML('afterend', `<p class="def" role="status"><b>${w[0].toUpperCase() + w.slice(1)}:</b> ${m}</p>`); }
+      return;
+    }
     if ('copy' in d) { const say = t => { b.textContent = t; }; navigator.clipboard ? navigator.clipboard.writeText(d.copy).then(() => say('Link copied'), () => say('Could not copy')) : say('Could not copy'); return; }
     if ('next' in d) { run.i++; return show(); }
     if (run.answered) return;

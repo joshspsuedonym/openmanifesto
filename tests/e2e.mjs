@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { L, C, P } from './load.mjs';
+import { L, C, P, D, E, W } from './load.mjs';
 const url = new URL('../index.html', import.meta.url).href, dir = fileURLToPath(new URL('./screenshots/', import.meta.url));
 fs.mkdirSync(dir, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
@@ -143,6 +143,24 @@ async function reviewWorks() {
   if (!(await rev.isEnabled()) || !(await p.locator('.side').innerText()).includes(n + ' due')) fail('older lessons are not offered for review');
   await p.close();
 }
+async function moreWorks() {
+  const p = await open();
+  await p.goto(url + '#debates'); await p.locator('.path-card').nth(D.length - 1).waitFor();
+  for (const d of D) { await p.goto(url + '#debates/' + d.id); await p.waitForFunction(q => document.querySelector('h1')?.textContent === q, d.q); if (await p.locator('.voices article').count() !== 4) fail('debate ' + d.id); }
+  const id = D.at(-1).v[0][3].split(' ')[0]; if (await play(p, id, false, 'Back to the debate') !== '100%') fail('debate lesson');
+  await p.goto(url + '#timeline'); await p.waitForSelector('.era'); if (await p.locator('.era li').count() !== E.length) fail('timeline is missing events');
+  await p.locator('.fams a').last().click(); await p.waitForFunction(() => document.querySelectorAll('.era').length === 1);
+  if (await p.locator('.nav a.on').textContent() !== 'Guide') fail('timeline is not under Guide');
+  await p.locator('.tabs a').last().click(); await p.waitForSelector('.words'); if (await p.locator('.words dt').count() !== W.length) fail('glossary is missing words');
+  // a word opens and closes its meaning, once per card, and not in the lesson that teaches it
+  const has = l => l.s[0].k === 'card' && W.some(w => w[3] && w[2] !== l.id && new RegExp(`\\b(${w[3].split(',').join('|')})\\b`, 'i').test(l.s[0].p.join(' ')));
+  await p.goto(url + '#lesson/' + L.find(has).id); await p.waitForSelector('.term');
+  const t = p.locator('.term').first(); await t.focus(); await p.keyboard.press('Enter');
+  if (await p.locator('.def').count() !== 1 || await t.getAttribute('aria-expanded') !== 'true') fail('a word does not open');
+  await t.click(); if (await p.locator('.def').count()) fail('a word does not close');
+  await p.goto(url + '#lesson/a-synd'); await p.waitForSelector('.sx-title'); if ((await p.locator('.term').allTextContents()).some(x => /syndicalis/i.test(x))) fail('a word is marked in its own lesson');
+  await p.close();
+}
 async function pathsWork() {
   const p = await open(), w = P.find(x => x.id === 'splits');
   await p.locator('.wel-paths').click(); await p.waitForSelector('.page .path-card'); if (await p.locator('.page .path-card').count() !== P.length) fail('paths are missing');
@@ -192,13 +210,14 @@ async function looks(name, o) {
   await p.locator('#menu button').last().scrollIntoViewIfNeeded();
   if (!(await p.locator('#menu button').last().evaluate(e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }))) fail('last course in the menu is covered');
   await p.locator('#menu button').first().scrollIntoViewIfNeeded(); await p.locator('#menu [data-course=found]').click(); await shot('foundations');
-  for (const h of ['paths', 'paths/new', 'guide', 'sources']) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector(h === 'paths/new' ? '.route' : h === 'paths' ? '.path-card' : h === 'guide' ? '.fams' : '.srcs'); await shot(h.replace('/', '-')); if (h === 'guide') { await p.fill('#find', 'strike'); await p.locator('.found').scrollIntoViewIfNeeded(); await shot('search'); } }
+  for (const h of ['debates', 'debates/state', 'timeline', 'words', 'paths', 'paths/new', 'guide', 'sources']) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector({ debates: '[href="#debates/state"]', 'debates/state': '.voices', timeline: '.era', words: '.words' }[h] || (h === 'paths/new' ? '.route' : h === 'paths' ? '.path-card' : h === 'guide' ? '#find' : '.srcs')); await shot(h.replace('/', '-')); if (h === 'guide') { await p.fill('#find', 'strike'); await p.locator('.found').scrollIntoViewIfNeeded(); await shot('search'); } }
   await p.evaluate(() => { location.hash = 'learn'; }); await p.locator('.node').first().click(); await shot('card'); await p.locator('[data-next]').click();
   const s = find(await p.locator('.sx-title').textContent()); await pick(p, 'o', s.o[1]); await shot('chosen'); await p.locator('[data-check]').click(); await shot('wrong');
   await p.locator('[data-next]').click(); await p.locator('[data-next]').click(); await shot('quote'); await p.locator('[data-next]').click(); await shot('match');
   await p.close();
 }
-const jobs = [keyboardWork, sharedProgress, reviewWorks, pathsWork, ...C.map((c, i) => () => wholeCourse(c, i === 0)), pagesWork, () => looks('desktop', {}), () => looks('mid', { viewport: { width: 760, height: 900 } }), () => looks('phone', { viewport: { width: 360, height: 760 } }), () => looks('dark', { colorScheme: 'dark' })];
+let jobs = [keyboardWork, sharedProgress, reviewWorks, pathsWork, moreWorks, ...C.map((c, i) => () => wholeCourse(c, i === 0)), pagesWork, () => looks('desktop', {}), () => looks('mid', { viewport: { width: 760, height: 900 } }), () => looks('phone', { viewport: { width: 360, height: 760 } }), () => looks('dark', { colorScheme: 'dark' })];
+if (process.argv[2]) jobs = jobs.filter(j => String(j).includes(process.argv[2])); // node tests/e2e.mjs moreWorks runs one part
 // five at a time: all at once can overload a busy computer and cause false timeouts
 await Promise.all(Array.from({ length: 5 }, async () => { for (let j; (j = jobs.shift());) await j().catch(e => fail(e.message.split('\n').slice(0, 3).join(' '))); }));
 await b.close();
