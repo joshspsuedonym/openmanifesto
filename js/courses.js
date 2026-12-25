@@ -15,6 +15,7 @@
     { id: 'eco', t: 'Ecology', d: 'Soil, commons, climate and the green left', c: ['#2f7d32', '#2f7d32', 'linear-gradient(#2f7d32,#2f7d32)'], u: window.OM_ECOLOGY },
     { id: 'union', t: 'Unions and strikes', d: 'From Tolpuddle to the app: how workers combine, win and lose', c: ['#8a5a00', '#8a5a00', 'linear-gradient(#8a5a00,#8a5a00)'], u: window.OM_UNIONS },
     { id: 'antifa', t: 'Fascism and antifascism', d: 'What fascism is, how it won, and who fought back', c: ['#4a4f57', '#4a4f57', 'linear-gradient(#4a4f57,#4a4f57)'], u: window.OM_ANTIFASCISM },
+    { id: 'latin', t: 'Latin America', d: 'From Haiti to the pink tide: revolutions, coups and movements', c: ['#0f766e', '#0f766e', 'linear-gradient(#0f766e,#0f766e)'], u: window.OM_LATIN },
   ];
   window.OM_LESSONS = window.OM_COURSES.flatMap(c => c.u.flatMap(u => u.l));
 }

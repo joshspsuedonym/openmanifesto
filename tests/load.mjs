@@ -3,5 +3,5 @@ import vm from 'node:vm';
 export const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const box = { window: {} };
 vm.createContext(box);
-for (const f of ['js/lessons.js', 'js/marx.js', 'js/after-marx.js', 'js/reform.js', 'js/anarchism.js', 'js/accelerationism.js', 'js/liberation.js', 'js/ecology.js', 'js/antifascism.js', 'js/unions.js', 'js/courses.js', 'js/guide.js']) vm.runInContext(read(f), box);
+for (const f of ['js/lessons.js', 'js/marx.js', 'js/after-marx.js', 'js/reform.js', 'js/anarchism.js', 'js/accelerationism.js', 'js/liberation.js', 'js/ecology.js', 'js/latin-america.js', 'js/antifascism.js', 'js/unions.js', 'js/courses.js', 'js/guide.js']) vm.runInContext(read(f), box);
 export const { OM_SOURCES: S, OM_LESSONS: L, OM_COURSES: C, OM_GUIDE: G, OM_FAMILIES: F } = box.window;
