@@ -53,7 +53,7 @@ window.OM_GUIDE = [
   ['lib', 'Black radical tradition', '1930s', 'Puts slavery, race and Black resistance at the centre of the history of capitalism.', 'W. E. B. Du Bois, Cedric Robinson', 'l-cap n-james c-black'],
   ['lib', 'Black feminism', '1970s', 'Race, class and gender work together, so freedom has to address all of them.', 'Combahee River Collective, Angela Davis', 'l-jones l-comb l-inter'],
   ['lib', 'Anti-colonial socialism', '1950s', 'National liberation from empire joined to socialist change at home.', 'Frantz Fanon, Amílcar Cabral', 'l-fanon l-cabral l-neo'],
-  ['lib', 'African socialism', '1960s', 'Builds socialism on African traditions of shared land and community.', 'Julius Nyerere, Léopold Senghor', ''],
+  ['lib', 'African socialism', '1960s', 'Builds socialism on African traditions of shared land and community.', 'Julius Nyerere, Léopold Senghor', 'k-uja k-ghana'],
   ['lib', 'Indigenous socialism', '1920s', 'Joins socialism to Indigenous land, communal life and self-rule.', 'José Carlos Mariátegui, the Zapatistas', 'l-land t-evo t-ezln'],
   ['lib', 'Queer Marxism', '1970s', 'Asks how capitalism shapes sexuality and the family.', 'John D’Emilio, Kevin Floyd', 'l-demi'],
   ['eco', 'Social ecology', '1960s', 'The domination of nature grows out of the domination of people by people.', 'Murray Bookchin', 'e-book'],
