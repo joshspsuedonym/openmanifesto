@@ -37,7 +37,7 @@ window.OM_GUIDE = [
   ['synd', 'Left communism', '1910s', 'Marxists who rejected parliament, or alliances, or both, as traps for revolutionaries.', 'Bordiga, Gorter', ''],
   ['synd', 'Guild socialism', '1910s', 'Self-governing guilds of workers run industry while the state speaks for consumers.', 'G. D. H. Cole', ''],
   ['synd', 'Situationism', '1950s', 'Capitalism turns life into images to be watched. Everyday life itself must be remade.', 'Guy Debord, The Society of the Spectacle', ''],
-  ['reform', 'Social democracy', '1860s', 'Began as a Marxist workers’ movement. Today it means a mixed economy, strong unions and a welfare state.', 'Bernstein, the Nordic parties', 'r-spd r-names r-swed r-third'],
+  ['reform', 'Social democracy', '1860s', 'Began as a Marxist workers’ movement. Today it means a mixed economy, strong unions and a welfare state.', 'Bernstein, the Nordic parties', 'r-spd r-names r-swed r-third r-council'],
   ['reform', 'Democratic socialism', '1900s', 'Social ownership of the economy, reached and run through democracy.', 'Eugene Debs, Michael Harrington', 'r-names r-usa r-own'],
   ['reform', 'Fabianism', '1880s', 'Socialism by slow, expert-led reform.', 'Sidney and Beatrice Webb', 'r-fab'],
   ['reform', 'Market socialism', '1930s', 'Firms are owned by workers or the public but still trade in markets.', 'Oskar Lange, David Schweickart', 'r-calc r-yugo'],

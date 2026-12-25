@@ -14,7 +14,7 @@ Short lessons on Marxism, anarchism, accelerationism and the wider left. It runs
 - **Foundations:** 8 lessons on class, profit, history, anarchism, accelerationism, reform or revolution, the wider left, and what happened in practice.
 - **Marx and Engels:** 24 lessons on their lives, the philosophy, the Manifesto, Capital, the state, and the case against.
 - **Marxism after Marx:** 24 lessons on Lenin, Luxemburg, the Soviet Union, Gramsci, the Frankfurt School, Mao, C. L. R. James, Cuba and the fall of the USSR.
-- **Socialism by reform:** 24 lessons on co-operatives, Bernstein, Red Vienna, Sweden, Britain in 1945, Chile, market socialism and today’s demands.
+- **Socialism by reform:** 28 lessons on co-operatives, Bernstein, Red Vienna, Sweden, Britain in 1945, Chile, market socialism, today’s demands and housing.
 - **Anarchism:** 24 lessons on the idea, the founders, the main currents, the history, how it might work, and the arguments against it.
 - **Accelerationism:** 24 lessons on Marx and machines, Deleuze and Guattari, the Ccru, the left, right and Silicon Valley strands, how to recognise the violent far-right use of the word, and the objections.
 - **Liberation movements:** 24 lessons on feminism, Black radical and anti-colonial thought, queer liberation, disability and the arguments between them.
