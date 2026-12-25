@@ -263,6 +263,7 @@
     if ('copy' in d) { const say = t => { b.textContent = t; }; navigator.clipboard ? navigator.clipboard.writeText(d.copy).then(() => say('Link copied'), () => say('Could not copy')) : say('Could not copy'); return; }
     if ('next' in d) { run.i++; return show(); }
     if (run.answered) return;
+    run.clicked = e.detail ? b : null; // null when the keyboard pressed the button
     if ('o' in d) { sel(b); $('[data-check]').disabled = false; return; }
     if ('m' in d) return pickMatch(b);
     if ('r' in d) {
@@ -277,7 +278,9 @@
     if (!run) { if (e.key === 'Escape' && $('#menu') && !$('#menu').hidden) { menu(false); $('#pick').focus(); } return; }
     if (e.key === 'Escape') return close();
     if (/^[1-3]$/.test(e.key) && !run.answered && !e.metaKey && !e.ctrlKey && !e.altKey) return $$('#sess [data-o]')[e.key - 1]?.click();
-    if (e.key === 'Enter' && !e.target.closest('a, button')) { const b = $('[data-check]:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } return; }
+    // Enter checks the answer, also right after a mouse click on it. On any other focused button it presses that button.
+    const on = e.target.closest('a, button');
+    if (e.key === 'Enter' && (!on || on === run.clicked)) { const b = $('[data-check]:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } return; }
     if (e.key === 'Tab') { // keep focus inside the lesson
       const f = $$('#sess button:not(:disabled), #sess a'), a = document.activeElement;
       if (e.shiftKey ? a === f[0] || a.tagName === 'H2' : a === f.at(-1)) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); }

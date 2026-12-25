@@ -53,6 +53,15 @@ async function keyboardWork() {
   await p.locator('[data-check]').press('Enter');
   if (!(await p.locator('.fb').count())) fail('Check did not submit');
   await p.keyboard.press('Escape');
+  await p.locator('[data-go=class]').click();
+  await p.locator('[data-next]').click();
+  await options.nth(0).click();
+  await options.nth(1).press('Enter');
+  if (await options.nth(1).getAttribute('aria-pressed') !== 'true' || await p.locator('.fb').count()) fail('Enter submitted the clicked choice instead of the focused one');
+  await options.nth(0).click();
+  await p.keyboard.press('Enter');
+  if (!(await p.locator('.fb').count())) fail('Enter after a click did not submit');
+  await p.keyboard.press('Escape');
   await p.locator('[data-go=history]').click();
   // Reach the ordering exercise without depending on the shuffled pair order.
   for (let i = 0; i < 2; i++) await p.locator('[data-next]').click();
@@ -63,6 +72,9 @@ async function keyboardWork() {
   if (!(await p.locator('[data-check]').isEnabled())) fail('ordering question never became ready');
   await items.first().press('Enter');
   if (!(await p.locator('[data-check]:disabled').count()) || await p.locator('.fb').count()) fail('Enter submitted instead of undoing an item');
+  await items.first().click();
+  await p.keyboard.press('Enter');
+  if (!(await p.locator('.fb').count())) fail('Enter after clicking the last item did not submit');
   await p.close();
 }
 
