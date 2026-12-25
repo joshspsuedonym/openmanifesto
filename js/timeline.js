@@ -35,7 +35,9 @@ July 1888|About 1,400 women and girls walk out of a London match factory.|u-matc
 August 1914|The German Social Democrats vote for war funds.|n-1914
 1916|Lenin writes on imperialism in exile.|n-imp
 February 1917|Strikes and mutinies bring down the Tsar. The Bolsheviks take power later in the year.|n-1917
+November 1917|Britain promises a national home for the Jewish people in Palestine.|b-promise
 November 1918|German sailors refuse to sail, and a revolution begins.|n-germ
+March 1919|Egypt stops work against British rule.|b-egypt
 4 May 1919|Students march in Beijing. Two of the movement’s teachers go on to found the Communist Party.|i-may
 1919|Social Democrats begin to run Vienna.|r-vien
 1920|Ludwig von Mises says that socialism cannot work even in theory.|r-calc
@@ -48,6 +50,7 @@ May 1926|Well over a million British workers strike to support the miners.|u-gen
 1930|Gandhi walks to the sea and picks up salt.|i-gandhi
 1933|Hitler destroys both the Social Democrats and the Communists.|n-fasc
 October 1934|Some 86,000 people begin the Long March in China.|i-turn
+April 1936|A general strike begins in Palestine, and a revolt follows.|b-1936
 July 1936|Generals try to seize Spain. Workers fight back and begin a revolution.|a-spain
 4 October 1936|East Londoners block a fascist march at Cable Street.|f-cable
 30 December 1936|Car workers in Flint, Michigan, stop work and stay in the plant.|u-flint
@@ -59,6 +62,7 @@ August 1939|The Soviet Union and Nazi Germany sign a pact.|f-cap
 1945|Voters give Labour a huge majority in Britain.|r-1945
 1945|The Fifth Pan-African Congress meets in Manchester.|k-panaf
 1947|The Taft–Hartley Act limits American unions.|u-law
+May 1948|Israel declares independence. More than 700,000 Palestinians lose their homes in the war.|b-1948
 1948|The National Party wins South Africa’s election and builds apartheid.|k-chart
 1949|Mao’s side wins the civil war in China.|n-mao
 1949|Simone de Beauvoir publishes The Second Sex.|l-beau
@@ -67,6 +71,7 @@ June 1954|A force trained by the CIA brings down Guatemala’s elected governmen
 November 1954|The FLN begins its war for an independent Algeria.|k-alg
 1955|Leaders from Asia and Africa meet at Bandung.|i-indo
 February 1956|Khrushchev tells a closed congress about Stalin’s crimes.|n-terr
+July 1956|Nasser nationalises the Suez Canal.|b-nasser
 October 1956|Hungarians rise against their Soviet-backed government.|n-56
 1957|Kerala elects a Communist government.|i-kerala
 1958|Mao’s Great Leap Forward begins. Famine follows.|n-china
@@ -92,6 +97,7 @@ August 1980|Workers strike at the Lenin Shipyard in Poland.|u-free
 August 1981|US air traffic controllers strike. The union is broken.|u-fall
 1984|British miners begin a year-long strike, with help from lesbian and gay supporters.|l-pits
 2–3 December 1984|Gas leaks from a pesticide plant in Bhopal, India.|e-slow
+December 1987|The first intifada begins in Gaza and the West Bank.|b-intif
 22 December 1988|The rubber tapper Chico Mendes is shot dead in Brazil.|e-mendes
 spring 1989|Students occupy Tiananmen Square. The army ends it with gunfire.|i-deng
 1989|Kimberlé Crenshaw gives intersectionality its name.|l-inter
@@ -106,10 +112,12 @@ December 2001|Argentina’s economy collapses, and workers take over closed fact
 14 January 2011|Tunisia’s dictator flees.|k-spring
 2011|Occupy camps fill city squares.|c-mani
 16 August 2012|Police shoot dead 34 striking miners at Marikana, South Africa.|k-1994
+2012|Kurdish-led councils begin to run north-east Syria.|b-roj
 24 April 2013|The Rana Plaza building collapses on garment workers in Bangladesh.|u-tri
 January 2015|Greece elects Syriza, which promised to end the cuts.|r-greece
 April 2019|The army drops Sudan’s dictator after months of protest.|k-sudan
 30 December 2020|Argentina’s Senate legalises abortion after years of marches.|t-fem
 April 2022|Workers at an Amazon warehouse in New York vote for a union.|u-gig
+7 October 2023|Hamas kills about 1,200 people in Israel. Israel’s war on Gaza kills tens of thousands.|b-gaza
 2024|Sri Lanka elects a president from a Marxist party.|i-island
 `.trim().split('\n').map(x => x.split('|'));
