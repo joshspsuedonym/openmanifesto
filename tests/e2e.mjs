@@ -46,10 +46,29 @@ async function pagesWork() {
   await p.goto(url + '#guide/anar'); if (await p.locator('.fam').count() !== 1) fail('guide link does not filter');
   await p.locator('.fams button').first().click(); await p.fill('#find', 'kropotkin'); if (await p.locator('.cards article').count() !== 1) fail('guide search');
   await p.fill('#find', '<img src=x>'); if (await p.locator('#list img').count()) fail('search text is not escaped');
+  await linksWork(p);
   // progress saved by the first version still loads
   const q = await open(); await q.evaluate(() => localStorage.setItem('openmanifesto', '{"done":{"class":80,"test":90},"miss":["class1"]}')); await q.reload();
   if (await q.locator('.node[data-go=class][aria-label*="80%"]').count() !== 1 || !(await q.locator('[data-go=miss]').isEnabled())) fail('old progress does not load');
   await q.close(); await p.close();
+}
+async function linksWork(p) {
+  const hash = () => p.evaluate(() => location.hash), title = () => p.locator('.sx-title').textContent(), first = id => { const s = L.find(l => l.id === id).s[0]; return s.h || s.q; };
+  // the guide opens a lesson and comes back to the same place
+  await p.goto(url + '#guide/marx'); await p.locator('.fams button').first().click();
+  await p.fill('#find', 'peron'); if (!(await p.locator('.found li').first().textContent()).includes('Perón')) fail('lesson search needs the accent');
+  await p.fill('#find', 'communism'); const link = p.locator('.card .to-lesson[data-go=a-comm]').last(); await link.click();
+  if (await title() !== first('a-comm') || await hash() !== '#lesson/a-comm') fail('guide link does not open the lesson');
+  const rep = new URL(await p.locator('.sx-tools a').getAttribute('href')); if (!rep.searchParams.get('body').includes('#lesson/a-comm')) fail('report link does not name the lesson');
+  await p.keyboard.press('Escape');
+  if (await hash() !== '#guide' || await p.inputValue('#find') !== 'communism' || !(await link.evaluate(e => e === document.activeElement))) fail('closing a lesson does not return to the guide');
+  // a shared link works for a new reader, and a second link replaces the first
+  const q = await open(); await q.goto(url + '#lesson/a-hay'); await q.reload();
+  if (await q.locator('.sx-title').textContent() !== first('a-hay')) fail('lesson link does not open');
+  await q.evaluate(() => { location.hash = 'lesson/m-surp'; }); await q.waitForFunction(t => document.querySelector('.sx-title')?.textContent === t, first('m-surp'));
+  await q.keyboard.press('Escape'); if (!(await q.locator('.course-btn').textContent()).includes('Marx and Engels') || await q.evaluate(() => location.hash) !== '#learn') fail('closing a linked lesson does not show its course');
+  await q.goto(url + '#lesson/nope'); if (!(await q.locator('#sess').isHidden())) fail('an unknown lesson link opens something');
+  await q.close();
 }
 async function looks(name, o) {
   const p = await open(o);
@@ -59,7 +78,7 @@ async function looks(name, o) {
   await p.locator('#menu button').last().scrollIntoViewIfNeeded();
   if (!(await p.locator('#menu button').last().evaluate(e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }))) fail('last course in the menu is covered');
   await p.locator('#menu button').first().scrollIntoViewIfNeeded(); await p.locator('#menu [data-course=found]').click(); await shot('foundations');
-  for (const h of ['guide', 'sources']) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector('.page h1'); await shot(h); }
+  for (const h of ['guide', 'sources']) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector('.page h1'); await shot(h); if (h === 'guide') { await p.fill('#find', 'strike'); await p.locator('.found').scrollIntoViewIfNeeded(); await shot('search'); } }
   await p.evaluate(() => { location.hash = 'learn'; }); await p.locator('.node').first().click(); await shot('card'); await p.locator('[data-next]').click();
   const s = find(await p.locator('.sx-title').textContent()); await pick(p, 'o', s.o[1]); await shot('chosen'); await p.locator('[data-check]').click(); await shot('wrong');
   await p.locator('[data-next]').click(); await p.locator('[data-next]').click(); await shot('quote'); await p.locator('[data-next]').click(); await shot('match');
