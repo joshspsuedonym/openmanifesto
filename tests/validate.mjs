@@ -6,6 +6,8 @@ const uniq = (a, w) => new Set(a).size === a.length || err(w, 'repeats an entry'
 uniq(L.map(l => l.id), 'lesson ids'); uniq(G.map(g => g[1]), 'guide names');
 uniq(C.map(c => c.id), 'course ids');
 for (const c of C) for (const u of c.u) if (!u.t || !u.d || u.l.length !== 4) err(c.id, u.t, 'needs a title, a description and 4 lessons');
+uniq(L.flatMap(l => l.s.filter(s => s.k === 'mc').map(s => s.q)), 'multiple-choice questions');
+for (const c of C) { const m = c.u.flatMap(u => u.l.flatMap(l => l.s.filter(s => s.k === 'mc'))), n = m.filter(s => s.o[0].length > 3 + Math.max(s.o[1].length, s.o[2].length)).length; if (n > m.length * .4) console.log(`note: in ${c.t} the right answer is clearly the longest in ${n} of ${m.length} questions`); }
 const used = new Set(); let quiz = 0;
 for (const l of L) {
   if (L.some(m => m !== l && m.id.startsWith(l.id))) err(l.id, 'is the start of another lesson id');
