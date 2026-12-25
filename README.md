@@ -18,13 +18,14 @@ Short lessons on Marxism, anarchism, accelerationism and the wider left. It runs
 - **Anarchism:** 24 lessons on the idea, the founders, the main currents, the history, how it might work, and the arguments against it.
 - **Accelerationism:** 24 lessons on Marx and machines, Deleuze and Guattari, the Ccru, the left, right and Silicon Valley strands, how to recognise the violent far-right use of the word, and the objections.
 - **Liberation movements:** 24 lessons on feminism, Black radical and anti-colonial thought, queer liberation, disability and the arguments between them.
+- **Ecology:** 24 lessons on Marx and the soil, the commons, social ecology, green bans, climate justice, degrowth and the Green New Deal.
 - **Guide:** 55 traditions in eight families, with search.
 - **Sources:** every quotation, each linked to the full text.
 - **Practice:** a checkpoint for each unit, a list of the questions you missed, a daily goal and a streak. Nothing is locked.
 
 Lessons include the main objections to each idea and the record of communist states. A few guide entries, such as right and militant accelerationism, are not left-wing. They are there because they share a name with ideas that are.
 
-One more course is planned but not written.
+All the courses planned so far are written.
 
 The look is shared with [OpenLingo](https://github.com/joshspsuedonym/openlingo).
 

@@ -1,6 +1,6 @@
 // Keeps OpenManifesto working offline. Files come from the cache and refresh in the background.
 // Change V whenever a file changes. Other apps on the same site keep their own caches, so only ours are deleted.
-const V = 'openmanifesto-7';
+const V = 'openmanifesto-8';
 const FILES = [
   './',
   'index.html',
@@ -16,6 +16,7 @@ const FILES = [
   'js/anarchism.js',
   'js/accelerationism.js',
   'js/liberation.js',
+  'js/ecology.js',
   'js/courses.js',
   'js/guide.js',
   'js/app.js',

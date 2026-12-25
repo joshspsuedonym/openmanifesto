@@ -84,7 +84,7 @@
     document.title = 'OpenManifesto';
     $('#app').innerHTML = `<main class="welcome" id="main" tabindex="-1"><div class="wel-hero"><span class="logo">${I.flag}<span>OpenManifesto</span></span><h1>Learn what the left actually thinks</h1><p>Short lessons in the thinkers’ own words, with the strongest arguments against them. Free, offline and with no account.</p></div>
       <h2 class="wel-h">Choose a course</h2><div class="wel-courses">${C.map(c => `<button class="wel-card" data-course="${c.id}" style="--cc:light-dark(${c.c[0]},${c.c[1]})">${flag(c.c[2])}<b>${c.t}</b><div>${c.d}</div><small>${count(c)}</small></button>`).join('')}</div>
-      <h2 class="wel-h">Planned, not written yet</h2><div class="wel-courses">${window.OM_PLANNED.map(([a, b]) => `<div class="wel-card soon"><b>${a}</b><small>${b}</small></div>`).join('')}</div><p class="foot-note">${NOTE}</p></main>`;
+      ${window.OM_PLANNED.length ? `<h2 class="wel-h">Planned, not written yet</h2><div class="wel-courses">${window.OM_PLANNED.map(([a, b]) => `<div class="wel-card soon"><b>${a}</b><small>${b}</small></div>`).join('')}</div>` : ''}<p class="foot-note">${NOTE}</p></main>`;
   }
   let first = true;
   function route() {

@@ -114,5 +114,4 @@ window.OM_LESSONS = [
 
 // Courses that do not exist yet. Shown on the welcome page as planned.
 window.OM_PLANNED = [
-  ['Ecology', 'Social ecology, eco-socialism and degrowth'],
 ];

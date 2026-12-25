@@ -55,7 +55,10 @@ async function looks(name, o) {
   const p = await open(o);
   const shot = async n => { if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail(`${name} ${n} scrolls sideways`); await p.screenshot({ path: `${dir}${name}-${n}.png` }); };
   await shot('welcome'); await p.locator('[data-course=anar]').click(); await shot('anarchism');
-  await p.locator('#pick').click(); await shot('menu'); await p.locator('#menu [data-course=found]').click(); await shot('foundations');
+  await p.locator('#pick').click(); await shot('menu');
+  await p.locator('#menu button').last().scrollIntoViewIfNeeded();
+  if (!(await p.locator('#menu button').last().evaluate(e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }))) fail('last course in the menu is covered');
+  await p.locator('#menu button').first().scrollIntoViewIfNeeded(); await p.locator('#menu [data-course=found]').click(); await shot('foundations');
   for (const h of ['guide', 'sources']) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector('.page h1'); await shot(h); }
   await p.evaluate(() => { location.hash = 'learn'; }); await p.locator('.node').first().click(); await shot('card'); await p.locator('[data-next]').click();
   const s = find(await p.locator('.sx-title').textContent()); await pick(p, 'o', s.o[1]); await shot('chosen'); await p.locator('[data-check]').click(); await shot('wrong');

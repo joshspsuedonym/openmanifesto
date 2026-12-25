@@ -12,6 +12,7 @@
     { id: 'anar', t: 'Anarchism', d: 'Life without rulers: thinkers, history and hard questions', c: ['#2b2522', '#574c47', 'linear-gradient(#17120f,#17120f)'], u: window.OM_ANARCHISM },
     { id: 'accl', t: 'Accelerationism', d: 'Through technology and out the other side? Four camps and their critics', c: ['#0b6a92', '#0b6a92', 'linear-gradient(#0b6a92,#0b6a92)'], u: window.OM_ACCELERATIONISM },
     { id: 'lib', t: 'Liberation movements', d: 'Feminist, Black radical, anti-colonial, queer and disability thought', c: ['#6d3bb0', '#6d3bb0', 'linear-gradient(#6d3bb0,#6d3bb0)'], u: window.OM_LIBERATION },
+    { id: 'eco', t: 'Ecology', d: 'Soil, commons, climate and the green left', c: ['#2f7d32', '#2f7d32', 'linear-gradient(#2f7d32,#2f7d32)'], u: window.OM_ECOLOGY },
   ];
   window.OM_LESSONS = window.OM_COURSES.flatMap(c => c.u.flatMap(u => u.l));
 }
