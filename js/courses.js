@@ -7,6 +7,7 @@
       { t: 'The wider picture', d: 'Acceleration, reform, liberation and the record', l: f.slice(4) },
     ] },
     { id: 'marx', t: 'Marx and Engels', d: 'Philosophy, the Manifesto, Capital and the critics', c: ['#8a1538', '#a02a50', 'linear-gradient(#8a1538,#8a1538)'], u: window.OM_MARX },
+    { id: 'after', t: 'Marxism after Marx', d: 'From Lenin and Luxemburg to Gramsci, Mao and 1991', c: ['#b03a0c', '#b03a0c', 'linear-gradient(#b03a0c,#b03a0c)'], u: window.OM_AFTER },
     { id: 'anar', t: 'Anarchism', d: 'Life without rulers: thinkers, history and hard questions', c: ['#2b2522', '#574c47', 'linear-gradient(#17120f,#17120f)'], u: window.OM_ANARCHISM },
     { id: 'accl', t: 'Accelerationism', d: 'Through technology and out the other side? Four camps and their critics', c: ['#0b6a92', '#0b6a92', 'linear-gradient(#0b6a92,#0b6a92)'], u: window.OM_ACCELERATIONISM },
   ];

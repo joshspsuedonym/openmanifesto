@@ -114,7 +114,6 @@ window.OM_LESSONS = [
 
 // Courses that do not exist yet. Shown on the welcome page as planned.
 window.OM_PLANNED = [
-  ['Marxism after Marx', 'Lenin, Luxemburg, Trotsky, Gramsci, Mao and the arguments between them'],
   ['Socialism by reform', 'Social democracy, democratic socialism and market socialism'],
   ['Liberation movements', 'Feminist, Black radical, anti-colonial and queer thought'],
   ['Ecology', 'Social ecology, eco-socialism and degrowth'],
