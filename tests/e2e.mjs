@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { L, C } from './load.mjs';
+import { L, C, P } from './load.mjs';
 const url = new URL('../index.html', import.meta.url).href, dir = fileURLToPath(new URL('./screenshots/', import.meta.url));
 fs.mkdirSync(dir, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
@@ -13,7 +13,7 @@ const open = async (o = {}) => { const c = await b.newContext({ viewport: { widt
 const find = (h, items = []) => L.flatMap(l => l.s).find(s => s.q === h && s.k !== 'quote' && (s.k !== 'order' || s.o.every(x => items.includes(x))));
 const mark = async (p, ok, q) => { if (!(await p.locator(`.sx-foot.${ok ? 'good' : 'bad'}`).count())) fail(`wrong marking: ${q}`); };
 const pick = (p, a, x) => p.evaluate(([a, x]) => [...document.querySelectorAll(`[data-${a}]`)].find(e => e.dataset[a] === x).click(), [a, x]);
-async function play(p, id, wrong, fromGuide = false) {
+async function play(p, id, wrong, back2 = 'Back to the path') {
   await p.locator(`#main [data-go="${id}"]`).click();
   for (let n = 0; !(await p.locator('.end').count()); n++) {
     if (n > 60) return fail(id + ' never ends');
@@ -26,7 +26,7 @@ async function play(p, id, wrong, fromGuide = false) {
   const r = await p.locator('.stats3 b').allTextContents();
   if (r[1] !== '100%' && !(await p.locator('.end').innerText()).includes('first try in a later session')) fail('missing practice explanation');
   const back = p.locator('.end [data-x]');
-  if (await back.textContent() !== (fromGuide ? 'Back to the guide' : 'Back to the path')) fail('wrong return label for ' + id);
+  if (await back.textContent() !== back2) fail('wrong return label for ' + id);
   await back.click();
   return r[1];
 }
@@ -127,6 +127,41 @@ async function pagesWork() {
   if (await q.locator('.node[data-go=class][aria-label*="80%"]').count() !== 1 || !(await q.locator('[data-go=miss]').isEnabled())) fail('old progress does not load');
   await q.close(); await p.close();
 }
+async function reviewWorks() {
+  const p = await open(), rev = p.locator('[data-go=review]'), n = L.find(l => l.id === 'class').s.filter(s => s.o || s.k === 'match').length;
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('openmanifesto'))), day = k => p.evaluate(k => { const d = new Date(); d.setDate(d.getDate() + k); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); }, k);
+  const overdue = async box => { await p.evaluate(b => { const o = JSON.parse(localStorage.getItem('openmanifesto')); for (const k in o.rev) o.rev[k] = [b ?? o.rev[k][0], '2020-01-01']; localStorage.setItem('openmanifesto', JSON.stringify(o)); }, box); await p.reload(); };
+  const is = async (box, gap, k, why) => { const r = Object.values((await saved()).rev), d = await day(gap); if (r.filter(x => x[0] === box && x[1] === d).length !== k) fail('review: ' + why + ' ' + JSON.stringify(r)); };
+  await p.locator('[data-course=found]').click(); if (await rev.isEnabled()) fail('review is on with nothing to review');
+  await play(p, 'class'); await is(0, 1, n, 'new questions are not due tomorrow'); if (await rev.isEnabled()) fail('review is due too early');
+  await play(p, 'class'); await is(0, 1, n, 'an early repeat moved the date');
+  await overdue(); await play(p, 'review'); await is(1, 3, n, 'right answers do not wait 3 days'); if (await rev.isEnabled()) fail('review did not empty');
+  await overdue(5); await play(p, 'review', true); await is(5, 90, n - 1, 'the last gap is not 90 days'); await is(0, 1, 1, 'a wrong answer does not start again');
+  if ('review' in (await saved()).done) fail('review saved as a lesson');
+  // lessons finished before reviews existed, and damaged data
+  await p.evaluate(() => localStorage.setItem('openmanifesto', '{"done":{"class":80},"rev":{"class1":7,"nope":[0,"2020-01-01"]}}')); await p.reload();
+  if (!(await rev.isEnabled()) || !(await p.locator('.side').innerText()).includes(n + ' due')) fail('older lessons are not offered for review');
+  await p.close();
+}
+async function pathsWork() {
+  const p = await open(), w = P.find(x => x.id === 'splits');
+  await p.locator('.wel-paths').click(); await p.waitForSelector('.page .path-card'); if (await p.locator('.page .path-card').count() !== P.length) fail('paths are missing');
+  await p.locator('[href="#paths/splits"]').click(); await p.waitForSelector('.route');
+  if (await p.locator('.route li').count() !== w.l.length) fail('path lessons are missing');
+  await p.locator('.path-top [data-go]').click(); await p.keyboard.press('Escape');
+  await play(p, w.l[1], false, 'Back to the learning path').catch(e => fail('path: ' + e.message));
+  if (await p.evaluate(() => location.hash) !== '#paths/splits' || await p.locator('.route li.done').count() !== 1) fail('path does not record a lesson');
+  // the next lesson offered follows the path, not the course
+  await p.locator(`.route [data-go="${w.l[1]}"]`).click();
+  for (let k = 0; !(await p.locator('.end').count()) && k < 60; k++) {
+    const s = find(await p.locator('.sx-title').textContent(), await p.locator('[data-r]').evaluateAll(a => a.map(x => x.dataset.r)));
+    if (s?.k === 'mc') await pick(p, 'o', s.o[0]); else if (s?.k === 'order') for (const x of s.o) await pick(p, 'r', x); else if (s?.k === 'match') for (let i = 0; i < 4; i++) for (const d of [0, 1]) await p.locator(`[data-side="${d}"][data-m="${i}"]`).click();
+    if (s && s.k !== 'match') await p.locator('[data-check]').click();
+    await p.locator('[data-next]').click();
+  }
+  if (await p.locator('.end [data-go]').getAttribute('data-go') !== w.l[2]) fail('the next lesson does not follow the path');
+  await p.close();
+}
 async function linksWork(p) {
   const hash = () => p.evaluate(() => location.hash), title = () => p.locator('.sx-title').textContent(), first = id => { const s = L.find(l => l.id === id).s[0]; return s.h || s.q; };
   // the guide opens a lesson and comes back to the same place
@@ -139,7 +174,7 @@ async function linksWork(p) {
   if (await hash() !== '#guide' || await p.inputValue('#find') !== 'communism' || !(await link.evaluate(e => e === document.activeElement))) fail('closing a lesson does not return to the guide');
   await p.goto(url + '#guide/lib');
   for (const id of ['k-pit', 'i-roy']) {
-    if (await play(p, id, false, true) !== '100%' || await hash() !== '#guide/lib') fail('guide return for ' + id);
+    if (await play(p, id, false, 'Back to the guide') !== '100%' || await hash() !== '#guide/lib') fail('guide return for ' + id);
   }
   // a shared link works for a new reader, and a second link replaces the first
   const q = await open(); await q.goto(url + '#lesson/a-hay'); await q.reload();
@@ -157,13 +192,13 @@ async function looks(name, o) {
   await p.locator('#menu button').last().scrollIntoViewIfNeeded();
   if (!(await p.locator('#menu button').last().evaluate(e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }))) fail('last course in the menu is covered');
   await p.locator('#menu button').first().scrollIntoViewIfNeeded(); await p.locator('#menu [data-course=found]').click(); await shot('foundations');
-  for (const h of ['guide', 'sources']) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector('.page h1'); await shot(h); if (h === 'guide') { await p.fill('#find', 'strike'); await p.locator('.found').scrollIntoViewIfNeeded(); await shot('search'); } }
+  for (const h of ['paths', 'paths/new', 'guide', 'sources']) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector(h === 'paths/new' ? '.route' : h === 'paths' ? '.path-card' : h === 'guide' ? '.fams' : '.srcs'); await shot(h.replace('/', '-')); if (h === 'guide') { await p.fill('#find', 'strike'); await p.locator('.found').scrollIntoViewIfNeeded(); await shot('search'); } }
   await p.evaluate(() => { location.hash = 'learn'; }); await p.locator('.node').first().click(); await shot('card'); await p.locator('[data-next]').click();
   const s = find(await p.locator('.sx-title').textContent()); await pick(p, 'o', s.o[1]); await shot('chosen'); await p.locator('[data-check]').click(); await shot('wrong');
   await p.locator('[data-next]').click(); await p.locator('[data-next]').click(); await shot('quote'); await p.locator('[data-next]').click(); await shot('match');
   await p.close();
 }
-const jobs = [keyboardWork, sharedProgress, ...C.map((c, i) => () => wholeCourse(c, i === 0)), pagesWork, () => looks('desktop', {}), () => looks('mid', { viewport: { width: 760, height: 900 } }), () => looks('phone', { viewport: { width: 360, height: 760 } }), () => looks('dark', { colorScheme: 'dark' })];
+const jobs = [keyboardWork, sharedProgress, reviewWorks, pathsWork, ...C.map((c, i) => () => wholeCourse(c, i === 0)), pagesWork, () => looks('desktop', {}), () => looks('mid', { viewport: { width: 760, height: 900 } }), () => looks('phone', { viewport: { width: 360, height: 760 } }), () => looks('dark', { colorScheme: 'dark' })];
 // five at a time: all at once can overload a busy computer and cause false timeouts
 await Promise.all(Array.from({ length: 5 }, async () => { for (let j; (j = jobs.shift());) await j().catch(e => fail(e.message.split('\n').slice(0, 3).join(' '))); }));
 await b.close();

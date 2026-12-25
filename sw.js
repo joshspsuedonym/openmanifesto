@@ -1,6 +1,6 @@
 // Keeps OpenManifesto working offline. Files come from the cache and refresh in the background.
 // Change V whenever a file changes. Other apps on the same site keep their own caches, so only ours are deleted.
-const V = 'openmanifesto-24';
+const V = 'openmanifesto-25';
 const FILES = [
   './',
   'index.html',
@@ -26,6 +26,7 @@ const FILES = [
   'js/unions.js',
   'js/courses.js',
   'js/guide.js',
+  'js/paths.js',
   'js/app.js',
   'fonts/rubik-latin.woff2',
   'fonts/rubik-latin-ext.woff2',

@@ -293,6 +293,20 @@ a.link { display: inline-flex; align-items: center; }
 .fb p { margin: 4px 0 0; color: var(--ink); }
 .sx-foot.bad .btn.primary { background: var(--badfill); box-shadow: 0 4px 0 color-mix(in srgb, var(--badfill) 70%, #000); }
 .foot-in .btn { margin-left: auto; }
+.path-card { display: block; text-decoration: none; }
+.path-card:hover { border-color: var(--cc); }
+.path-card h2 { font-size: 20px; }
+.path-card small { display: block; margin-top: 6px; }
+.wel-paths b { font-size: 20px; }
+.path-top { display: grid; justify-items: start; gap: 6px; max-width: 460px; margin-bottom: 24px; }
+.path-top .meter { width: 100%; margin: 0; }
+.path-top .btn { margin-top: 10px; }
+.route { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.route li { display: flex; align-items: flex-start; gap: 14px; }
+.route .num { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-top: 2px; border-radius: 50%; background: var(--bg2); color: var(--mute); font-weight: 700; }
+.route .done .num { background: var(--cc); color: #fff; }
+.route .to-lesson { font-size: 18px; }
+.route p { margin: -6px 0 0; color: var(--mute); font-size: 15px; }
 @media (max-width: 1040px) { .side .extra { display: none; } }
-@media (max-width: 760px) { .welcome .logo span { display: inline; } .top-in { gap: 8px; } .side { grid-template-columns: 1fr 1fr; } .course-wrap .course-btn { padding: 6px 10px; } .menu { left: -48px; width: calc(100vw - 16px); max-width: 340px; } .menu button { padding: 6px 12px; } }
+@media (max-width: 760px) { .side .card:first-child { grid-column: 1 / -1; } .welcome .logo span { display: inline; } .top-in { gap: 8px; } .side { grid-template-columns: 1fr 1fr; } .course-wrap .course-btn { padding: 6px 10px; } .menu { left: -48px; width: calc(100vw - 16px); max-width: 340px; } .menu button { padding: 6px 12px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -1,6 +1,6 @@
 // OpenManifesto: pages, lessons and progress. No libraries, no network requests.
 {
-  const SRC = window.OM_SOURCES, C = window.OM_COURSES, F = window.OM_FAMILIES, G = window.OM_GUIDE, KEY = 'openmanifesto', GOAL = 20;
+  const SRC = window.OM_SOURCES, C = window.OM_COURSES, F = window.OM_FAMILIES, G = window.OM_GUIDE, P = window.OM_PATHS, KEY = 'openmanifesto', GOAL = 20;
   const SITE = 'https://joshspsuedonym.github.io/openmanifesto/', REPO = 'https://github.com/joshspsuedonym/openmanifesto';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -15,6 +15,7 @@
     path: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="5" r="2.6" fill="currentColor"/><circle cx="17" cy="12" r="2.6" fill="currentColor"/><circle cx="7" cy="19" r="2.6" fill="currentColor"/><path d="M8.5 7 15 10.5M15 13.5 8.5 17" stroke="currentColor" stroke-width="2"/></svg>',
     book: svg('M4 4.5C6.5 3.5 9.5 3.6 12 5.2c2.5-1.6 5.5-1.7 8-.7V19c-2.5-1-5.5-.9-8 .7-2.5-1.6-5.5-1.7-8-.7z'),
     lines: svg('M4 4.5h16v2.6H4zm0 4.8h10v2.6H4zm0 4.8h16v2.6H4zm0 4.8h10v2.6H4z'),
+    signs: svg('M11 2h2v2h5l3 3-3 3h-5v2h6v6h-6v4h-2v-4H6l-3-3 3-3h5v-2H5V4h6z'),
     check: svg('m5 12.5 4.5 4.5L19 7.5', 3.2), chev: svg('m7 10 5 5 5-5', 2.4), x: svg('M6 6l12 12M18 6 6 18', 2.6),
   };
 
@@ -27,15 +28,18 @@
   const lesson = id => lessons.find(l => l.id === id), courseOf = l => C.find(c => c.u.some(u => u.l.includes(l)));
   const cpUnit = id => C.flatMap(units).find(u => u.cp === id);
 
-  // ---- progress: done = lesson or checkpoint id -> best %, miss = question ids to practise, days = date -> XP ----
+  // ---- progress: done = lesson or checkpoint id -> best %, miss = question ids to practise, days = date -> XP,
+  // rev = question id -> [step in GAPS, date it is next due] ----
+  const GAPS = [1, 3, 7, 16, 35, 90]; // days until a question comes back, longer each time it is answered right
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  const emptyProgress = () => ({ done: {}, miss: [], days: {}, xp: 0, course: '' });
+  const emptyProgress = () => ({ done: {}, miss: [], days: {}, rev: {}, xp: 0, course: '' });
   function readProgress() {
     let o;
     try { o = obj(JSON.parse(localStorage.getItem(KEY))); }
     catch { return emptyProgress(); }
     return {
       done: obj(o.done), days: obj(o.days), xp: Number(o.xp) || 0,
+      rev: Object.fromEntries(Object.entries(obj(o.rev)).filter(([id, r]) => byId.has(id) && Array.isArray(r) && GAPS[r[0]] && typeof r[1] === 'string')),
       miss: Array.isArray(o.miss) ? o.miss.filter(id => byId.has(id)) : [],
       course: C.some(c => c.id === o.course) ? o.course : Object.keys(obj(o.done)).length ? 'found' : '',
     };
@@ -64,6 +68,18 @@
   }
   const selectCourse = id => save(data => { data.course = id; });
   const day = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  // Right on time moves a question one step on; wrong starts it again. Right before it is due changes nothing.
+  function schedule(rev, id, ok) {
+    const r = rev[id];
+    if (ok && r && r[1] > day()) return;
+    const n = ok && r ? Math.min(r[0] + 1, GAPS.length - 1) : 0;
+    rev[id] = [n, day(-GAPS[n])];
+  }
+  // Longest overdue first, then questions from lessons finished before reviews existed.
+  const due = () => {
+    const t = day(), old = lessons.filter(l => l.id in st.done).flatMap(l => qs([l])).filter(x => !st.rev[x.id]).map(x => x.id);
+    return [...Object.keys(st.rev).filter(id => st.rev[id][1] <= t).sort((a, b) => st.rev[a][1] < st.rev[b][1] ? -1 : 1), ...shuffle(old)];
+  };
   const streak = () => { let n = 0, i = st.days[day()] ? 0 : 1; while (st.days[day(i)]) { n++; i++; } return n; };
   const course = () => C.find(c => c.id === st.course) || C[0];
   const paint = () => document.documentElement.style.setProperty('--cc', `light-dark(${course().c[0]}, ${course().c[1]})`);
@@ -84,12 +100,23 @@
         return `<div class="node-wrap" style="--off:${OFF[n++ % OFF.length]}px">${id === next ? '<span class="start-tag">Start</span>' : ''}<button class="node ${cp ? 'chest' : ''} ${cls} ${id === next ? 'current' : ''}" data-go="${id}" style="--p:${(pc || 0) / 100}" aria-label="${label}${isDone ? `, best score ${pc}%` : ''}"><span class="node-face">${isDone && !cp ? I.check : icon}</span></button><span class="node-label">${label}</span></div>`;
       };
       const path = us.map((u, i) => `<section class="unit"><header class="ubar"><div><h2>${u.t}</h2><p>${u.d}</p><small>Unit ${i + 1} · ${u.l.filter(l => l.id in st.done).length} of ${u.l.length} lessons done</small></div></header><div class="nodes">${u.l.map(l => node(l.id, l.t, I.star)).join('')}${node(u.cp, 'Checkpoint', I.trophy, true)}</div></section>`).join('');
-      const xp = st.days[day()] || 0, s = streak();
+      const xp = st.days[day()] || 0, s = streak(), rv = due().length;
       const week = [6, 5, 4, 3, 2, 1, 0].map(b => { const d = new Date(); d.setDate(d.getDate() - b); return `<span class="${st.days[day(b)] ? 'on' : ''} ${b ? '' : 'today'}"><i></i>${'SMTWTFS'[d.getDay()]}</span>`; }).join('');
       return `<div class="learn"><div class="path"><h1 class="sr">${c.t}</h1>${path}<p class="path-end muted">That is the end of ${c.t}.</p></div>
         <aside class="side"><div class="card"><div class="card-h"><b>Daily goal</b><span>${xp} / ${GOAL} XP</span></div><div class="meter"><i style="width:${Math.min(100, xp / GOAL * 100)}%"></i></div><p class="extra">${xp >= GOAL ? '<span class="ok-text">Goal reached for today.</span>' : `${GOAL - xp} XP to go today`}</p></div>
         <div class="card extra"><div class="card-h"><b>${s}-day streak</b><span class="${s ? 'flame-ic' : ''}">${I.flame}</span></div><div class="week">${week}</div></div>
+        <div class="card"><div class="card-h"><b>Review</b><span>${rv} due</span></div><p class="extra">Questions from finished lessons come back after a day, then at longer and longer gaps.</p><button class="btn primary wide" data-go="review" ${rv ? '' : 'disabled'}>Review</button></div>
         <div class="card"><div class="card-h"><b>Mistakes</b><span>${st.miss.length}</span></div><p class="extra">${PRACTICE_NOTE}</p><button class="btn primary wide" data-go="miss" ${st.miss.length ? '' : 'disabled'}>Practise</button></div></aside></div>`;
+    },
+    paths(id) {
+      const p = P.find(x => x.id === id), done = x => x.l.filter(l => l in st.done).length;
+      const bar = x => `<div class="meter"><i style="width:${done(x) / x.l.length * 100}%"></i></div><small class="muted">${done(x)} of ${x.l.length} lessons done</small>`;
+      if (!p) return `<div class="page"><div class="page-h"><h1>Learning paths</h1><p>Short routes through the courses. Lessons you have already done count.</p></div>
+        <div class="cards">${P.map(x => `<a class="card path-card" href="#paths/${x.id}"><h2>${x.t}</h2><p>${x.d}</p>${bar(x)}</a>`).join('')}</div></div>`;
+      const next = p.l.find(l => !(l in st.done));
+      return `<div class="page"><a class="link" href="#paths">All learning paths</a><div class="page-h"><h1>${p.t}</h1><p>${p.d}</p></div>
+        <div class="path-top">${bar(p)}${next ? `<button class="btn primary" data-go="${next}">${done(p) ? 'Continue' : 'Start'}</button>` : '<p class="ok-text">You have finished this path.</p>'}</div>
+        <ol class="route">${p.l.map((l, i) => { const x = lesson(l), ok = l in st.done; return `<li class="${ok ? 'done' : ''}"><span class="num">${ok ? I.check : i + 1}</span><div>${lessonLink(x)}<span class="sr">${ok ? ' (done)' : ''}</span><p>${x.d} · ${courseOf(x).t}</p></div></li>`; }).join('')}</ol></div>`;
     },
     guide(fam) {
       fam = Object.hasOwn(F, fam) ? fam : '';
@@ -121,6 +148,7 @@
   function welcome() {
     document.title = 'OpenManifesto';
     $('#app').innerHTML = `<main class="welcome" id="main" tabindex="-1"><div class="wel-hero"><span class="logo">${I.flag}<span>OpenManifesto</span></span><h1>Learn what the left actually thinks</h1><p>Short lessons in the thinkers’ own words, with the strongest arguments against them. Free, offline and with no account.</p></div>
+      <a class="card path-card wel-paths" href="#paths"><b>Not sure where to start?</b><p>Follow a learning path: ${P.length} short routes, such as “${P[0].t}” and “${P[1].t}”.</p></a>
       <h2 class="wel-h">Choose a course</h2><div class="wel-courses">${C.map(c => `<button class="wel-card" data-course="${c.id}" style="--cc:light-dark(${c.c[0]},${c.c[1]})">${flag(c.c[2])}<b>${c.t}</b><div>${c.d}</div><small>${count(c)}</small></button>`).join('')}</div>
       ${window.OM_PLANNED.length ? `<h2 class="wel-h">Planned, not written yet</h2><div class="wel-courses">${window.OM_PLANNED.map(([a, b]) => `<div class="wel-card soon"><b>${a}</b><small>${b}</small></div>`).join('')}</div>` : ''}<p class="foot-note">${NOTE}</p></main>`;
   }
@@ -135,8 +163,8 @@
       $('#app').innerHTML = `<header class="top"><div class="top-in"><a class="logo" href="#courses" aria-label="OpenManifesto, all courses">${I.flag}<span>OpenManifesto</span></a>
         <div class="course-wrap"><button class="course-btn" id="pick" aria-haspopup="true" aria-expanded="false" aria-label="Course: ${c.t}. Change course">${flag(c.c[2])}<span>${c.t}</span>${I.chev}</button><div class="menu" id="menu" hidden>${C.map(x => `<button data-course="${x.id}" class="${x === c ? 'on' : ''}">${flag(x.c[2])}<span><b>${x.t}</b><small>${count(x)}</small></span></button>`).join('')}</div></div>
         <div class="stats"><span class="stat streak ${st.days[day()] ? 'on' : ''}" title="Day streak">${I.flame}<b>${s}</b></span><span class="stat xp" title="Total XP">${I.bolt}<b>${st.xp}</b></span></div></div></header>
-        <div class="shell"><nav class="nav" aria-label="Main">${[['learn', 'Learn', I.path], ['guide', 'Guide', I.lines], ['sources', 'Sources', I.book]].map(([id, t, i]) => `<a href="#${id}" class="${id === page ? 'on' : ''}" ${id === page ? 'aria-current="page"' : ''}>${i}<span>${t}</span></a>`).join('')}</nav><main class="main" id="main" tabindex="-1">${pages[page](arg)}</main></div>`;
-      document.title = page === 'learn' ? `${c.t} · OpenManifesto` : `${page === 'guide' ? 'Guide' : 'Sources'} · OpenManifesto`;
+        <div class="shell"><nav class="nav" aria-label="Main">${[['learn', 'Learn', I.path], ['paths', 'Paths', I.signs], ['guide', 'Guide', I.lines], ['sources', 'Sources', I.book]].map(([id, t, i]) => `<a href="#${id}" class="${id === page ? 'on' : ''}" ${id === page ? 'aria-current="page"' : ''}>${i}<span>${t}</span></a>`).join('')}</nav><main class="main" id="main" tabindex="-1">${pages[page](arg)}</main></div>`;
+      document.title = page === 'learn' ? `${c.t} · OpenManifesto` : `${{ guide: 'Guide', sources: 'Sources', paths: P.find(x => x.id === arg)?.t || 'Learning paths' }[page]} · OpenManifesto`;
     }
     if (!first) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
     first = false;
@@ -149,9 +177,9 @@
   // from = the address to go back to; nth = which of the links to this lesson was used, so focus can return to it
   function start(id, from = run?.from ?? location.hash, nth = 0) {
     const l = lesson(id), u = cpUnit(id);
-    const q = l ? steps(l) : u ? shuffle(u.l.flatMap(x => shuffle(qs([x])).slice(0, 3))) : shuffle(st.miss.map(m => byId.get(m))).slice(0, 12);
+    const q = l ? steps(l) : u ? shuffle(u.l.flatMap(x => shuffle(qs([x])).slice(0, 3))) : id === 'review' ? shuffle(due().slice(0, 12).map(m => byId.get(m))) : shuffle(st.miss.map(m => byId.get(m))).slice(0, 12);
     if (!q.length) return;
-    run = { id, from, nth, kind: l ? 'lesson' : u ? 'cp' : 'miss', steps: q, i: 0, asked: q.filter(x => isQ(x.s)).length, right: 0, seen: new Set() };
+    run = { id, from, nth, kind: l ? 'lesson' : u ? 'cp' : id, steps: q, i: 0, asked: q.filter(x => isQ(x.s)).length, right: 0, seen: new Set() };
     if (l) { selectCourse(courseOf(l).id); paint(); document.title = `${l.t} · OpenManifesto`; }
     setHash(l ? '#lesson/' + id : from);
     $('#sess').hidden = false; $('#app').inert = true; document.body.classList.add('in-session');
@@ -201,6 +229,7 @@
       save(data => {
         data.miss = data.miss.filter(x => x !== id);
         if (!ok) data.miss.push(id);
+        schedule(data.rev, id, ok);
       });
     }
     if (!ok) run.steps.push(step); // try it again before the end
@@ -212,15 +241,16 @@
     const pc = Math.round(run.right / run.asked * 100), xp = run.right + (run.kind === 'cp' ? 10 : 5), had = streak();
     const { id, kind } = run, today = day();
     save(data => {
-      if (kind !== 'miss') data.done[id] = Math.max(data.done[id] || 0, pc);
+      if (kind === 'lesson' || kind === 'cp') data.done[id] = Math.max(data.done[id] || 0, pc);
       data.xp += xp;
       data.days[today] = (data.days[today] || 0) + xp;
     });
-    const s = streak(), ids = units(course()).flatMap(u => [...u.l.map(l => l.id), u.cp]), nx = run.kind !== 'miss' && ids[ids.indexOf(run.id) + 1];
-    $('#sess').innerHTML = `<div class="end"><div class="end-in"><div class="end-art">${I.trophy}</div><h2 tabindex="-1">${run.kind === 'cp' ? 'Checkpoint complete!' : run.kind === 'miss' ? 'Practice complete!' : 'Lesson complete!'}</h2>${s > had ? `<p class="streak-up">${I.flame}<span>${s}-day streak</span></p>` : ''}
+    const s = streak(), [page, arg] = run.from.slice(1).split('/'), way = page === 'paths' && P.find(x => x.id === arg);
+    const ids = way ? way.l : units(course()).flatMap(u => [...u.l.map(l => l.id), u.cp]), at = ids.indexOf(id), nx = at >= 0 && ids[at + 1];
+    $('#sess').innerHTML = `<div class="end"><div class="end-in"><div class="end-art">${I.trophy}</div><h2 tabindex="-1">${run.kind === 'cp' ? 'Checkpoint complete!' : run.kind === 'miss' ? 'Practice complete!' : run.kind === 'review' ? 'Review complete!' : 'Lesson complete!'}</h2>${s > had ? `<p class="streak-up">${I.flame}<span>${s}-day streak</span></p>` : ''}
       <div class="stats3"><div><small>XP</small><b>${xp}</b></div><div><small>Right first time</small><b>${pc}%</b></div><div><small>To practise</small><b>${st.miss.length}</b></div></div>
       ${pc < 100 && st.miss.length ? `<p class="muted">${PRACTICE_NOTE}</p>` : ''}
-      <div class="end-btns">${nx ? `<button class="btn primary" data-go="${nx}">Next: ${lesson(nx)?.t || 'Checkpoint'}</button>` : ''}<button class="btn ghost" data-x>${run.from.split('/')[0] === '#guide' ? 'Back to the guide' : 'Back to the path'}</button></div></div></div>`;
+      <div class="end-btns">${nx ? `<button class="btn primary" data-go="${nx}">Next: ${lesson(nx)?.t || 'Checkpoint'}</button>` : ''}<button class="btn ghost" data-x>${page === 'guide' ? 'Back to the guide' : way ? 'Back to the learning path' : 'Back to the path'}</button></div></div></div>`;
     $('.end h2').focus();
   }
   function pickMatch(b) {
@@ -257,7 +287,7 @@
     if ('course' in d) { selectCourse(d.course); if (['', '#learn'].includes(location.hash)) route(); else location.hash = 'learn'; return; }
     if ('go' in d) return start(d.go, undefined, run ? 0 : $$(`#app [data-go="${d.go}"]`).indexOf(b));
     if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#list').innerHTML = list(d.fam); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); return; }
-    if (b.id === 'reset') { if (confirm('Delete your scores, streak and practice list on this device?')) { const course = st.course; save(data => Object.assign(data, emptyProgress(), { course })); route(); } return; }
+    if (b.id === 'reset') { if (confirm('Delete your scores, streak, reviews and practice list on this device?')) { const course = st.course; save(data => Object.assign(data, emptyProgress(), { course })); route(); } return; }
     if (!run) return;
     if ('x' in d) return close();
     if ('copy' in d) { const say = t => { b.textContent = t; }; navigator.clipboard ? navigator.clipboard.writeText(d.copy).then(() => say('Link copied'), () => say('Could not copy')) : say('Could not copy'); return; }

@@ -6,6 +6,7 @@
 | `js/marx.js`, `js/after-marx.js`, `js/reform.js`, `js/anarchism.js`, `js/accelerationism.js`, `js/liberation.js`, `js/ecology.js`, `js/asia.js`, `js/africa.js`, `js/liberties.js`, `js/latin-america.js`, `js/antifascism.js`, `js/unions.js` | One file for each further course, with its sources. |
 | `js/courses.js` | The list of courses, their units and colours. |
 | `js/guide.js` | Families and guide entries. |
+| `js/paths.js` | Learning paths: short routes through lessons from any course. |
 | `js/app.js` | Pages, lessons, scoring and progress (`localStorage`). |
 | `css/style.css` | Shares its look with OpenLingo. OpenManifesto's own rules are at the end. |
 | `sw.js` | Offline cache. Change `V` whenever a file changes. |
