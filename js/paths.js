@@ -6,6 +6,7 @@ window.OM_PATHS = [
   { id: 'wrong', t: 'When it went wrong', d: 'Terror, famine and censorship under governments that called themselves socialist.', l: 'n-rule v-bol n-stal n-terr n-china i-cambo k-derg t-send e-soviet v-dis n-1991' },
   { id: 'work', t: 'Work and pay', d: 'Why people form unions, how they win, and how to judge a pay deal.', l: 'surplus m-day u-why u-tolp u-fair u-flint u-econ u-gig u-realpay u-output' },
   { id: 'women', t: 'Women and the left', d: 'Thinkers and organisers, and what they told their own side.', l: 'l-woll n-mass a-fem i-heyin u-jones n-koll l-jones k-women t-madres l-comb' },
+  { id: 'usa', t: 'The American left in a week', d: 'One lesson a day, from the Civil War to City Hall.', l: 'd-recon d-debs d-ala d-rust d-hamp d-harr d-now' },
   { id: 'empire', t: 'Empire and freedom', d: 'Conquest, independence, and what came after the flags changed.', l: 't-haiti n-imp k-congo l-band l-fanon l-cabral i-ho k-alg l-neo k-debt' },
   { id: 'plan', t: 'Can planning work?', d: 'The case against it, how it was tried, and newer models.', l: 'r-calc o-nep o-gos o-mind o-short o-kant c-plan o-feas' },
   { id: 'next', t: 'What could come next?', d: 'Plans for a different economy, and the problems each must solve.', l: 'r-calc r-mond r-own a-dec a-goods c-plan c-work e-gnd e-deg e-win' },

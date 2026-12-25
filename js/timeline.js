@@ -24,6 +24,7 @@ May 1857|Indian soldiers of the East India Company mutiny near Delhi.|i-rebel
 1884|The Fabian Society begins in London.|r-fab
 1 May 1886|Hundreds of thousands of US workers strike for an eight-hour day. Haymarket follows.|a-hay
 July 1888|About 1,400 women and girls walk out of a London match factory.|u-match
+1892|American farmers and workers launch the People’s Party.|d-pop
 1 March 1896|Ethiopia beats an Italian army at Adwa.|k-resist
 1903|The Russian socialist party splits.|n-party
 1905|Strikes sweep the Russian empire.|n-mass
@@ -36,6 +37,7 @@ August 1914|The German Social Democrats vote for war funds.|n-1914
 1916|Lenin writes on imperialism in exile.|n-imp
 February 1917|Strikes and mutinies bring down the Tsar. The Bolsheviks take power later in the year.|n-1917
 November 1917|Britain promises a national home for the Jewish people in Palestine.|b-promise
+16 June 1918|Eugene Debs speaks against the war in Canton, Ohio.|d-canton
 November 1918|German sailors refuse to sail, and a revolution begins.|n-germ
 March 1919|Egypt stops work against British rule.|b-egypt
 4 May 1919|Students march in Beijing. Two of the movement’s teachers go on to found the Communist Party.|i-may
@@ -79,6 +81,7 @@ October 1956|Hungarians rise against their Soviet-backed government.|n-56
 1958|Mao’s Great Leap Forward begins. Famine follows.|n-china
 1959|Castro’s guerrillas overthrow Batista in Cuba.|n-cuba
 17 January 1961|Patrice Lumumba is shot in Katanga, with Belgian officers present.|k-lum
+28 August 1963|A quarter of a million people march on Washington for jobs and freedom.|d-rust
 1 October 1965|Six Indonesian generals are killed. The army uses it to begin a mass murder of the left.|i-indo
 1966|Huey Newton and Bobby Seale found the Black Panther Party.|l-power
 1967|Tanzania’s Arusha Declaration sets out African socialism.|k-uja
@@ -89,6 +92,7 @@ August 1968|Soviet-led tanks end the reform movement in Czechoslovakia.|n-56
 1969|People fight back against a police raid at the Stonewall Inn.|l-stone
 1971|Builders in Sydney refuse to destroy Kelly’s Bush: the first green ban.|e-bans
 1972|Feminists begin an international campaign for wages for housework.|l-house
+February 1973|Native activists begin to hold Wounded Knee, for 71 days.|d-aim
 11 September 1973|The army overthrows Salvador Allende in Chile.|r-chile
 25 April 1974|Young officers overthrow the dictatorship in Portugal.|f-after
 17 April 1975|The Khmer Rouge take Phnom Penh.|i-cambo
@@ -124,4 +128,5 @@ April 2019|The army drops Sudan’s dictator after months of protest.|k-sudan
 April 2022|Workers at an Amazon warehouse in New York vote for a union.|u-gig
 7 October 2023|Hamas kills about 1,200 people in Israel. Israel’s war on Gaza kills tens of thousands.|b-gaza
 2024|Sri Lanka elects a president from a Marxist party.|i-island
+November 2025|New York elects a democratic socialist as mayor.|d-now
 `.trim().split('\n').map(x => x.split('|'));

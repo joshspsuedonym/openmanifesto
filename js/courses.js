@@ -21,6 +21,7 @@
     { id: 'asia', t: 'Asia', d: 'Rebels, parties and crowds from Tehran to Tokyo', c: ['#5f6b00', '#5f6b00', 'linear-gradient(#5f6b00,#5f6b00)'], u: window.OM_ASIA },
     { id: 'mideast', t: 'Middle East', d: 'From secret maps and Suez to Rojava and Gaza', c: ['#00695c', '#00695c', 'linear-gradient(#00695c,#00695c)'], u: window.OM_MIDEAST },
     { id: 'economics', t: 'Economics', d: 'Money, planning, co-ops and who gets what', c: ['#8a4b08', '#8a4b08', 'linear-gradient(#8a4b08,#8a4b08)'], u: window.OM_ECONOMICS },
+    { id: 'america', t: 'The American left', d: 'From Reconstruction and Debs to the DSA', c: ['#1f3a7a', '#1f3a7a', 'linear-gradient(#1f3a7a,#1f3a7a)'], u: window.OM_AMERICA },
   ];
   window.OM_LESSONS = window.OM_COURSES.flatMap(c => c.u.flatMap(u => u.l));
 }
