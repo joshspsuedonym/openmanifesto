@@ -1,12 +1,13 @@
 // Keeps OpenManifesto working offline. Files come from the cache and refresh in the background.
 // Change V whenever a file changes. Other apps on the same site keep their own caches, so only ours are deleted.
-const V = 'openmanifesto-20';
+const V = 'openmanifesto-21';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-192.png',
+  'icons/icon-512.png',
   'css/fonts.css',
   'css/style.css',
   'js/lessons.js',

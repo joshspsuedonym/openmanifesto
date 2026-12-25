@@ -42,10 +42,13 @@ Use the link above, or download the files and open `index.html` in a browser. Th
 
 ## Tests
 
+Use Node.js 20 or later. The browser test needs Chromium. After installing the dependencies, run `npx playwright install chromium` or set `CHROME_PATH` to an existing browser executable.
+
 ```sh
 npm test            # checks the lesson and guide data
 npm run quotes      # downloads each source and checks every quotation word for word
-npm i && npm run e2e   # plays every lesson in a browser (set CHROME_PATH to use one you have)
+npm ci              # installs the test dependencies
+npm run e2e         # plays every lesson in a browser
 ```
 
 ## Licence

@@ -29,12 +29,40 @@
 
   // ---- progress: done = lesson or checkpoint id -> best %, miss = question ids to practise, days = date -> XP ----
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  let st = { done: {}, miss: [], days: {}, xp: 0, course: '' };
-  try {
-    const o = obj(JSON.parse(localStorage.getItem(KEY)));
-    st = { done: obj(o.done), miss: Array.isArray(o.miss) ? o.miss.filter(id => byId.has(id)) : [], days: obj(o.days), xp: Number(o.xp) || 0, course: C.some(c => c.id === o.course) ? o.course : Object.keys(obj(o.done)).length ? 'found' : '' };
-  } catch { /* storage blocked or damaged: start fresh */ }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* progress lasts for this visit */ } };
+  const emptyProgress = () => ({ done: {}, miss: [], days: {}, xp: 0, course: '' });
+  function readProgress() {
+    let o;
+    try { o = obj(JSON.parse(localStorage.getItem(KEY))); }
+    catch { return emptyProgress(); }
+    return {
+      done: obj(o.done), days: obj(o.days), xp: Number(o.xp) || 0,
+      miss: Array.isArray(o.miss) ? o.miss.filter(id => byId.has(id)) : [],
+      course: C.some(c => c.id === o.course) ? o.course : Object.keys(obj(o.done)).length ? 'found' : '',
+    };
+  }
+  let st = readProgress(), pending = 0, memoryOnly = false;
+  // Show each change immediately. Apply only that change to the latest saved
+  // progress under an exclusive lock, so two tabs can finish lessons together.
+  function save(change) {
+    change(st);
+    if (memoryOnly) return;
+    pending++;
+    const write = () => {
+      try {
+        if (memoryOnly) return;
+        const latest = readProgress();
+        change(latest);
+        localStorage.setItem(KEY, JSON.stringify(latest));
+        if (pending === 1) st = { ...latest, course: st.course };
+      } catch { memoryOnly = true; } // Storage blocked or full: keep progress for this visit.
+      finally { pending--; }
+    };
+    try {
+      if (navigator.locks) return navigator.locks.request(KEY, write).catch(write);
+    } catch { /* Some browsers restrict access to locks. */ }
+    write();
+  }
+  const selectCourse = id => save(data => { data.course = id; });
   const day = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const streak = () => { let n = 0, i = st.days[day()] ? 0 : 1; while (st.days[day(i)]) { n++; i++; } return n; };
   const course = () => C.find(c => c.id === st.course) || C[0];
@@ -44,6 +72,7 @@
   const flag = bg => `<i class="flag" style="background:${bg}"></i>`;
   const famFlag = id => flag(F[id][2] ? `linear-gradient(to bottom right,${F[id][1]} 50%,${F[id][2]} 50%)` : F[id][1]);
   const OFF = [0, 46, 72, 46, 0, -46, -72, -46];
+  const PRACTICE_NOTE = 'To clear a mistake, get it right on your first try in a later session.';
   const NOTE = 'Written with AI and not reviewed by a scholar, so expect mistakes. Quotations are checked word for word against the linked texts. Your progress stays in this browser.';
 
   const pages = {
@@ -60,7 +89,7 @@
       return `<div class="learn"><div class="path"><h1 class="sr">${c.t}</h1>${path}<p class="path-end muted">That is the end of ${c.t}.</p></div>
         <aside class="side"><div class="card"><div class="card-h"><b>Daily goal</b><span>${xp} / ${GOAL} XP</span></div><div class="meter"><i style="width:${Math.min(100, xp / GOAL * 100)}%"></i></div><p class="extra">${xp >= GOAL ? '<span class="ok-text">Goal reached for today.</span>' : `${GOAL - xp} XP to go today`}</p></div>
         <div class="card extra"><div class="card-h"><b>${s}-day streak</b><span class="${s ? 'flame-ic' : ''}">${I.flame}</span></div><div class="week">${week}</div></div>
-        <div class="card"><div class="card-h"><b>Mistakes</b><span>${st.miss.length}</span></div><p class="extra">Questions you missed wait here until you get them right.</p><button class="btn primary wide" data-go="miss" ${st.miss.length ? '' : 'disabled'}>Practise</button></div></aside></div>`;
+        <div class="card"><div class="card-h"><b>Mistakes</b><span>${st.miss.length}</span></div><p class="extra">${PRACTICE_NOTE}</p><button class="btn primary wide" data-go="miss" ${st.miss.length ? '' : 'disabled'}>Practise</button></div></aside></div>`;
     },
     guide(fam) {
       fam = Object.hasOwn(F, fam) ? fam : '';
@@ -98,7 +127,7 @@
   let first = true;
   function route() {
     const [p, arg] = location.hash.slice(1).split('/'), linked = p === 'lesson' && lesson(arg);
-    if (linked) { st.course = courseOf(linked).id; save(); }
+    if (linked) st.course = courseOf(linked).id; // start() saves the selection
     const page = Object.hasOwn(pages, p) ? p : 'learn', c = course(), s = streak();
     paint();
     if (p === 'courses' || (page === 'learn' && !st.course)) welcome();
@@ -122,8 +151,8 @@
     const l = lesson(id), u = cpUnit(id);
     const q = l ? steps(l) : u ? shuffle(u.l.flatMap(x => shuffle(qs([x])).slice(0, 3))) : shuffle(st.miss.map(m => byId.get(m))).slice(0, 12);
     if (!q.length) return;
-    run = { id, from, nth, kind: l ? 'lesson' : u ? 'cp' : 'miss', steps: q, i: 0, asked: q.filter(x => isQ(x.s)).length, right: 0, seen: new Set(), missed: new Set() };
-    if (l) { st.course = courseOf(l).id; save(); paint(); document.title = `${l.t} · OpenManifesto`; }
+    run = { id, from, nth, kind: l ? 'lesson' : u ? 'cp' : 'miss', steps: q, i: 0, asked: q.filter(x => isQ(x.s)).length, right: 0, seen: new Set() };
+    if (l) { selectCourse(courseOf(l).id); paint(); document.title = `${l.t} · OpenManifesto`; }
     setHash(l ? '#lesson/' + id : from);
     $('#sess').hidden = false; $('#app').inert = true; document.body.classList.add('in-session');
     show();
@@ -166,23 +195,32 @@
   function answer(ok, msg) {
     const step = run.steps[run.i], { id } = step;
     run.answered = true;
-    if (!run.seen.has(id)) { run.seen.add(id); if (ok) run.right++; } // only the first try counts towards the score
-    if (!ok) { run.missed.add(id); run.steps.push(step); } // it comes round again before the end
-    st.miss = st.miss.filter(x => x !== id);
-    if (run.missed.has(id)) st.miss.push(id); // missed in this session: keep for practice
-    save();
+    if (!run.seen.has(id)) { // Only the first try counts for both the score and the practice list.
+      run.seen.add(id);
+      if (ok) run.right++;
+      save(data => {
+        data.miss = data.miss.filter(x => x !== id);
+        if (!ok) data.miss.push(id);
+      });
+    }
+    if (!ok) run.steps.push(step); // try it again before the end
     const f = $('.sx-foot'); f.classList.add(ok ? 'good' : 'bad');
     f.firstElementChild.innerHTML = `<div class="fb"><b>${ok ? 'Correct' : 'Not quite'}</b><p>${msg}</p></div>${NEXT}`;
     $('[data-next]', f).focus();
   }
   function finish() {
     const pc = Math.round(run.right / run.asked * 100), xp = run.right + (run.kind === 'cp' ? 10 : 5), had = streak();
-    if (run.kind !== 'miss') st.done[run.id] = Math.max(st.done[run.id] || 0, pc);
-    st.xp += xp; st.days[day()] = (st.days[day()] || 0) + xp; save();
+    const { id, kind } = run, today = day();
+    save(data => {
+      if (kind !== 'miss') data.done[id] = Math.max(data.done[id] || 0, pc);
+      data.xp += xp;
+      data.days[today] = (data.days[today] || 0) + xp;
+    });
     const s = streak(), ids = units(course()).flatMap(u => [...u.l.map(l => l.id), u.cp]), nx = run.kind !== 'miss' && ids[ids.indexOf(run.id) + 1];
     $('#sess').innerHTML = `<div class="end"><div class="end-in"><div class="end-art">${I.trophy}</div><h2 tabindex="-1">${run.kind === 'cp' ? 'Checkpoint complete!' : run.kind === 'miss' ? 'Practice complete!' : 'Lesson complete!'}</h2>${s > had ? `<p class="streak-up">${I.flame}<span>${s}-day streak</span></p>` : ''}
       <div class="stats3"><div><small>XP</small><b>${xp}</b></div><div><small>Right first time</small><b>${pc}%</b></div><div><small>To practise</small><b>${st.miss.length}</b></div></div>
-      <div class="end-btns">${nx ? `<button class="btn primary" data-go="${nx}">Next: ${lesson(nx)?.t || 'Checkpoint'}</button>` : ''}<button class="btn ghost" data-x>Back to the path</button></div></div></div>`;
+      ${pc < 100 && st.miss.length ? `<p class="muted">${PRACTICE_NOTE}</p>` : ''}
+      <div class="end-btns">${nx ? `<button class="btn primary" data-go="${nx}">Next: ${lesson(nx)?.t || 'Checkpoint'}</button>` : ''}<button class="btn ghost" data-x>${run.from.split('/')[0] === '#guide' ? 'Back to the guide' : 'Back to the path'}</button></div></div></div>`;
     $('.end h2').focus();
   }
   function pickMatch(b) {
@@ -216,10 +254,10 @@
     const d = b.dataset;
     if (b.matches('a')) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); } // a new tab still works
     if (b.id === 'pick') { menu($('#menu').hidden); if (!$('#menu').hidden) $('#menu button').focus(); return; }
-    if ('course' in d) { st.course = d.course; save(); if (['', '#learn'].includes(location.hash)) route(); else location.hash = 'learn'; return; }
+    if ('course' in d) { selectCourse(d.course); if (['', '#learn'].includes(location.hash)) route(); else location.hash = 'learn'; return; }
     if ('go' in d) return start(d.go, undefined, run ? 0 : $$(`#app [data-go="${d.go}"]`).indexOf(b));
     if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#list').innerHTML = list(d.fam); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); return; }
-    if (b.id === 'reset') { if (confirm('Delete your scores, streak and practice list on this device?')) { st = { done: {}, miss: [], days: {}, xp: 0, course: st.course }; save(); route(); } return; }
+    if (b.id === 'reset') { if (confirm('Delete your scores, streak and practice list on this device?')) { const course = st.course; save(data => Object.assign(data, emptyProgress(), { course })); route(); } return; }
     if (!run) return;
     if ('x' in d) return close();
     if ('copy' in d) { const say = t => { b.textContent = t; }; navigator.clipboard ? navigator.clipboard.writeText(d.copy).then(() => say('Link copied'), () => say('Could not copy')) : say('Could not copy'); return; }
@@ -239,10 +277,27 @@
     if (!run) { if (e.key === 'Escape' && $('#menu') && !$('#menu').hidden) { menu(false); $('#pick').focus(); } return; }
     if (e.key === 'Escape') return close();
     if (/^[1-3]$/.test(e.key) && !run.answered && !e.metaKey && !e.ctrlKey && !e.altKey) return $$('#sess [data-o]')[e.key - 1]?.click();
-    if (e.key === 'Enter' && !e.target.closest('a, [data-x], [data-next], [data-check], [data-go], [data-copy]')) { const b = $('[data-check]:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } return; }
+    if (e.key === 'Enter' && !e.target.closest('a, button')) { const b = $('[data-check]:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } return; }
     if (e.key === 'Tab') { // keep focus inside the lesson
       const f = $$('#sess button:not(:disabled), #sess a'), a = document.activeElement;
       if (e.shiftKey ? a === f[0] || a.tagName === 'H2' : a === f.at(-1)) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); }
+    }
+  });
+  // Keep the current course, search and lesson local to this tab.
+  addEventListener('storage', e => {
+    if (memoryOnly || pending || (e.key !== KEY && e.key !== null)) return;
+    const latest = readProgress();
+    latest.course = st.course;
+    if (JSON.stringify(latest) === JSON.stringify(st)) return;
+    st = latest;
+    if (run || !$('.stats')) return;
+    $('.stat.xp b').textContent = st.xp;
+    $('.stat.streak b').textContent = streak();
+    $('.stat.streak').classList.toggle('on', !!st.days[day()]);
+    if ($('.learn')) {
+      const id = document.activeElement.dataset.go;
+      $('#main').innerHTML = pages.learn();
+      if (id) $(`#main [data-go="${id}"]`)?.focus({ preventScroll: true });
     }
   });
   addEventListener('hashchange', () => { query = ''; if (run) close(true); else route(); });
