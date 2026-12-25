@@ -20,6 +20,7 @@ Short lessons on Marxism, anarchism, accelerationism and the wider left. It runs
 - **Liberation movements:** 24 lessons on feminism, Black radical and anti-colonial thought, queer liberation, disability and the arguments between them.
 - **Ecology:** 24 lessons on Marx and the soil, the commons, social ecology, green bans, climate justice, degrowth and the Green New Deal.
 - **Unions and strikes:** 24 lessons on the first unions, America’s labour wars, general strikes, race and women in the movement, decline and the arguments for and against.
+- **Fascism and antifascism:** 24 lessons on definitions, Italy and Germany, fascism in power, the left’s theories, resistance and the argument today.
 - **Guide:** 55 traditions in eight families, with search.
 - **Sources:** every quotation, each linked to the full text.
 - **Practice:** a checkpoint for each unit, a list of the questions you missed, a daily goal and a streak. Nothing is locked.
