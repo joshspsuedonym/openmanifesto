@@ -17,6 +17,7 @@
     { id: 'antifa', t: 'Fascism and antifascism', d: 'What fascism is, how it won, and who fought back', c: ['#4a4f57', '#4a4f57', 'linear-gradient(#4a4f57,#4a4f57)'], u: window.OM_ANTIFASCISM },
     { id: 'latin', t: 'Latin America', d: 'From Haiti to the pink tide: revolutions, coups and movements', c: ['#0f766e', '#0f766e', 'linear-gradient(#0f766e,#0f766e)'], u: window.OM_LATIN },
     { id: 'civil', t: 'Civil liberties', d: 'Free speech, fair trials and protest: who won them and who broke them', c: ['#1d5fb4', '#1d5fb4', 'linear-gradient(#1d5fb4,#1d5fb4)'], u: window.OM_LIBERTIES },
+    { id: 'africa', t: 'Africa', d: 'Conquest, independence, apartheid and the squares: a continent’s left', c: ['#9a4a12', '#9a4a12', 'linear-gradient(#9a4a12,#9a4a12)'], u: window.OM_AFRICA },
   ];
   window.OM_LESSONS = window.OM_COURSES.flatMap(c => c.u.flatMap(u => u.l));
 }

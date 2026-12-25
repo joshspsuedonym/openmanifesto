@@ -3,7 +3,7 @@
 | File | What it is |
 |---|---|
 | `js/lessons.js` | Sources, the Foundations lessons and planned courses. The step format is described at the top. |
-| `js/marx.js`, `js/after-marx.js`, `js/reform.js`, `js/anarchism.js`, `js/accelerationism.js`, `js/liberation.js`, `js/ecology.js`, `js/liberties.js`, `js/latin-america.js`, `js/antifascism.js`, `js/unions.js` | One file for each further course, with its sources. |
+| `js/marx.js`, `js/after-marx.js`, `js/reform.js`, `js/anarchism.js`, `js/accelerationism.js`, `js/liberation.js`, `js/ecology.js`, `js/africa.js`, `js/liberties.js`, `js/latin-america.js`, `js/antifascism.js`, `js/unions.js` | One file for each further course, with its sources. |
 | `js/courses.js` | The list of courses, their units and colours. |
 | `js/guide.js` | Families and guide entries. |
 | `js/app.js` | Pages, lessons, scoring and progress (`localStorage`). |
