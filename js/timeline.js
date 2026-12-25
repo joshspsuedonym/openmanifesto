@@ -42,7 +42,9 @@ March 1919|Egypt stops work against British rule.|b-egypt
 1919|Social Democrats begin to run Vienna.|r-vien
 1920|Ludwig von Mises says that socialism cannot work even in theory.|r-calc
 1921|The Bolsheviks crush the sailors’ revolt at Kronstadt.|n-rule
+1921|Lenin’s New Economic Policy lets peasants sell their grain again.|o-nep
 October 1922|Mussolini’s blackshirts gather around Rome.|f-rome
+November 1923|One US dollar costs more than four trillion German marks.|o-infl
 May 1926|Well over a million British workers strike to support the miners.|u-gen
 1926|Mussolini’s regime jails Antonio Gramsci.|n-gram
 1928|Stalin’s first five-year plan begins, and forced collectivisation follows.|n-stal
@@ -80,6 +82,7 @@ October 1956|Hungarians rise against their Soviet-backed government.|n-56
 1 October 1965|Six Indonesian generals are killed. The army uses it to begin a mass murder of the left.|i-indo
 1966|Huey Newton and Bobby Seale found the Black Panther Party.|l-power
 1967|Tanzania’s Arusha Declaration sets out African socialism.|k-uja
+1 January 1968|Hungary frees most firms from compulsory targets.|o-hung
 1 February 1968|Two refuse workers die in Memphis, and a strike follows.|u-mem
 May 1968|Students and workers bring France close to revolution.|c-dg
 August 1968|Soviet-led tanks end the reform movement in Czechoslovakia.|n-56
@@ -99,6 +102,7 @@ August 1981|US air traffic controllers strike. The union is broken.|u-fall
 2–3 December 1984|Gas leaks from a pesticide plant in Bhopal, India.|e-slow
 December 1987|The first intifada begins in Gaza and the West Bank.|b-intif
 22 December 1988|The rubber tapper Chico Mendes is shot dead in Brazil.|e-mendes
+1989|England and Wales sell their water companies.|o-water
 spring 1989|Students occupy Tiananmen Square. The army ends it with gunfire.|i-deng
 1989|Kimberlé Crenshaw gives intersectionality its name.|l-inter
 1991|The Soviet Union dissolves.|n-1991
