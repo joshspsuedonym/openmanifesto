@@ -28,11 +28,12 @@ Short lessons on Marxism, anarchism, accelerationism and the wider left. It runs
 - **Middle East:** 28 lessons on the end of the Ottoman Empire, Palestine and Israel, Arab socialism, Iraq’s Communists, South Yemen, Lebanon, Turkey and the Kurds, and the risings since 2011.
 - **Economics:** 24 lessons on value and money, slumps and inflation, how Soviet planning worked, market and participatory socialism, co-ops, land, public banks, inequality, tax and trade.
 - **The American left:** 24 lessons on Black Reconstruction, the Populists, Debs and the Socialists, the Communists, socialists in the civil rights movement, the New Left, Red Power, Occupy and the DSA.
+- **Art and culture:** 24 lessons on Shelley and Morris, revolutionary art and socialist realism, Brecht and Benjamin, protest songs, the Situationists, theatre and film, and who owns culture.
 - **Guide:** 55 traditions in eight families, linked to the lessons that cover them. The search finds lessons too.
 - **Sources:** every quotation, each linked to the full text.
-- **Learning paths:** 10 short routes through the courses, such as “Marx in a week” and “Why the left splits”.
+- **Learning paths:** 11 short routes through the courses, such as “Marx in a week” and “Why the left splits”.
 - **Debates:** 8 questions, each answered from four sides, with the hardest question for each side.
-- **Timeline and glossary:** 128 dated events and 60 words, each linked to a lesson. Glossary words can be opened inside lessons.
+- **Timeline and glossary:** 131 dated events and 60 words, each linked to a lesson. Glossary words can be opened inside lessons.
 - **Review:** questions from finished lessons come back after a day, then at longer gaps of up to 90 days.
 - **Practice:** a checkpoint for each unit, a list of the questions you missed, a daily goal and a streak. Nothing is locked.
 - **Links:** every lesson has its own address to share, and a link to report a mistake on GitHub.

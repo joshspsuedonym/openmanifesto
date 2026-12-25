@@ -53,12 +53,14 @@ May 1926|Well over a million British workers strike to support the miners.|u-gen
 1929|Thousands of women in south-eastern Nigeria rise against a tax.|k-women
 1930|Gandhi walks to the sea and picks up salt.|i-gandhi
 1933|Hitler destroys both the Social Democrats and the Communists.|n-fasc
+August 1934|Soviet writers are told to follow one style, socialist realism.|s-real
 October 1934|Some 86,000 people begin the Long March in China.|i-turn
 April 1936|A general strike begins in Palestine, and a revolt follows.|b-1936
 July 1936|Generals try to seize Spain. Workers fight back and begin a revolution.|a-spain
 4 October 1936|East Londoners block a fascist march at Cable Street.|f-cable
 30 December 1936|Car workers in Flint, Michigan, stop work and stay in the plant.|u-flint
 1937–38|About 680,000 people are shot in Stalin’s terror.|n-terr
+26 April 1937|German and Italian planes bomb Guernica. Picasso paints it.|s-breton
 August 1939|The Soviet Union and Nazi Germany sign a pact.|f-cap
 1940|Trotsky is killed in Mexico on Stalin’s orders.|n-trot
 19 April 1943|German troops come to empty the Warsaw ghetto, and meet armed resistance.|f-ghetto
@@ -126,6 +128,7 @@ January 2015|Greece elects Syriza, which promised to end the cuts.|r-greece
 April 2019|The army drops Sudan’s dictator after months of protest.|k-sudan
 30 December 2020|Argentina’s Senate legalises abortion after years of marches.|t-fem
 April 2022|Workers at an Amazon warehouse in New York vote for a union.|u-gig
+2 May 2023|Hollywood’s writers strike, partly over artificial intelligence.|s-ai
 7 October 2023|Hamas kills about 1,200 people in Israel. Israel’s war on Gaza kills tens of thousands.|b-gaza
 2024|Sri Lanka elects a president from a Marxist party.|i-island
 November 2025|New York elects a democratic socialist as mayor.|d-now
