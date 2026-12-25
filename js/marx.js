@@ -157,7 +157,7 @@ window.OM_MARX = [
 ] },
 { t: 'Capital in motion', d: 'Hours, crises and conquest', l: [
   { id: 'm-day', t: 'The working day', d: 'Right against right', s: [
-    { k: 'card', h: 'Children of the mills', p: ['The longest chapters of Capital are full of evidence from factory inspectors: children of nine working through the night, bakers who hardly slept, a dressmaker who died after working more than 26 hours without a break.'] },
+    { k: 'card', h: 'Children of the mills', p: ['One of the longest chapters of Capital is full of evidence from factory inspectors: children of nine pulled from bed before dawn to work until late at night, bakers who hardly slept, a dressmaker who died after working more than 26 hours without a break.'] },
     { k: 'quote', s: 'cap10', q: 'Between equal rights force decides.', n: 'The buyer has a right to use what they bought. The seller has a right not to be worn out. The market cannot settle it.' },
     { k: 'mc', q: 'What does “force” mean here?', o: ['The collective strength of each class', 'The physical strength of each worker', 'The scientific force that runs machines'], w: 'Strikes, votes, laws and police all count. The length of the day is decided by a struggle.' },
     { k: 'mc', q: 'Britain limited many factory workers to ten hours in 1847. What did Marx think of such laws?', o: ['A real victory for workers', 'A trick that changed nothing', 'A mistake that slowed progress'], w: 'He saw them as proof that society could put limits on capital.' },
