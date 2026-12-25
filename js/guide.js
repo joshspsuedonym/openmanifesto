@@ -52,7 +52,7 @@ window.OM_GUIDE = [
   ['lib', 'Socialist feminism', '1970s', 'Capitalism and male domination support each other and must be fought together.', 'Silvia Federici, Heidi Hartmann', 'l-house n-koll'],
   ['lib', 'Black radical tradition', '1930s', 'Puts slavery, race and Black resistance at the centre of the history of capitalism.', 'W. E. B. Du Bois, Cedric Robinson', 'l-cap n-james c-black'],
   ['lib', 'Black feminism', '1970s', 'Race, class and gender work together, so freedom has to address all of them.', 'Combahee River Collective, Angela Davis', 'l-jones l-comb l-inter'],
-  ['lib', 'Anti-colonial socialism', '1950s', 'National liberation from empire joined to socialist change at home.', 'Frantz Fanon, Amílcar Cabral', 'l-fanon l-cabral l-neo'],
+  ['lib', 'Anti-colonial socialism', '1950s', 'National liberation from empire joined to socialist change at home.', 'Frantz Fanon, Amílcar Cabral', 'l-fanon l-cabral l-neo k-pit i-roy'],
   ['lib', 'African socialism', '1960s', 'Builds socialism on African traditions of shared land and community.', 'Julius Nyerere, Léopold Senghor', 'k-uja k-ghana'],
   ['lib', 'Indigenous socialism', '1920s', 'Joins socialism to Indigenous land, communal life and self-rule.', 'José Carlos Mariátegui, the Zapatistas', 'l-land t-evo t-ezln'],
   ['lib', 'Queer Marxism', '1970s', 'Asks how capitalism shapes sexuality and the family.', 'John D’Emilio, Kevin Floyd', 'l-demi'],
