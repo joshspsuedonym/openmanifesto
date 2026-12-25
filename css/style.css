@@ -238,6 +238,12 @@ kbd { font: 600 12px/1 var(--font); color: var(--mute); border: 1.5px solid var(
 .flag { flex: none; display: inline-block; box-shadow: 0 0 0 1px light-dark(rgba(0,0,0,.12), rgba(255,255,255,.4)); }
 .menu { position: absolute; margin-top: 6px; max-height: calc(100dvh - 160px); overflow-y: auto; overscroll-behavior: contain; }
 .course-wrap { position: relative; }
+.menu { width: 320px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.card-h { flex-wrap: wrap; gap: 0 8px; }
+.card-h > * { white-space: nowrap; }
+.card-h svg { width: 26px; height: 26px; }
+.nodes { padding-top: 44px; }
 .node.open { background: var(--bg2); color: var(--mute); box-shadow: 0 7px 0 var(--line); }
 .node.open:active { box-shadow: 0 2px 0 var(--line); }
 .node.chest.open::before { display: none; }
@@ -280,5 +286,5 @@ kbd { font: 600 12px/1 var(--font); color: var(--mute); border: 1.5px solid var(
 .sx-foot.bad .btn.primary { background: var(--badfill); box-shadow: 0 4px 0 color-mix(in srgb, var(--badfill) 70%, #000); }
 .foot-in .btn { margin-left: auto; }
 @media (max-width: 1040px) { .side .extra { display: none; } }
-@media (max-width: 760px) { .top-in { gap: 8px; } .side { grid-template-columns: 1fr 1fr; } .course-wrap .course-btn { padding: 6px 10px; } .menu { left: -48px; width: calc(100vw - 16px); max-width: 340px; } .menu button { padding: 6px 12px; } }
+@media (max-width: 760px) { .welcome .logo span { display: inline; } .top-in { gap: 8px; } .side { grid-template-columns: 1fr 1fr; } .course-wrap .course-btn { padding: 6px 10px; } .menu { left: -48px; width: calc(100vw - 16px); max-width: 340px; } .menu button { padding: 6px 12px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

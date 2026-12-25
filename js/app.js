@@ -55,9 +55,9 @@
       const path = us.map((u, i) => `<section class="unit"><header class="ubar"><div><h2>${u.t}</h2><p>${u.d}</p><small>Unit ${i + 1} · ${u.l.filter(l => l.id in st.done).length} of ${u.l.length} lessons done</small></div></header><div class="nodes">${u.l.map(l => node(l.id, l.t, I.star)).join('')}${node(u.cp, 'Checkpoint', I.trophy, true)}</div></section>`).join('');
       const xp = st.days[day()] || 0, s = streak();
       const week = [6, 5, 4, 3, 2, 1, 0].map(b => { const d = new Date(); d.setDate(d.getDate() - b); return `<span class="${st.days[day(b)] ? 'on' : ''} ${b ? '' : 'today'}"><i></i>${'SMTWTFS'[d.getDay()]}</span>`; }).join('');
-      return `<div class="learn"><div class="path"><h1 hidden>${c.t}</h1>${path}<p class="path-end muted">That is the end of ${c.t}.</p></div>
+      return `<div class="learn"><div class="path"><h1 class="sr">${c.t}</h1>${path}<p class="path-end muted">That is the end of ${c.t}.</p></div>
         <aside class="side"><div class="card"><div class="card-h"><b>Daily goal</b><span>${xp} / ${GOAL} XP</span></div><div class="meter"><i style="width:${Math.min(100, xp / GOAL * 100)}%"></i></div><p class="extra">${xp >= GOAL ? '<span class="ok-text">Goal reached for today.</span>' : `${GOAL - xp} XP to go today`}</p></div>
-        <div class="card extra"><div class="card-h"><b>${s} day streak</b><span class="flame-ic">${I.flame}</span></div><div class="week">${week}</div></div>
+        <div class="card extra"><div class="card-h"><b>${s}-day streak</b><span class="${s ? 'flame-ic' : ''}">${I.flame}</span></div><div class="week">${week}</div></div>
         <div class="card"><div class="card-h"><b>Mistakes</b><span>${st.miss.length}</span></div><p class="extra">Questions you missed wait here until you get them right.</p><button class="btn primary wide" data-go="miss" ${st.miss.length ? '' : 'disabled'}>Practise</button></div></aside></div>`;
     },
     guide(fam) {
@@ -79,7 +79,7 @@
     if (!hit.length) return `<p class="fam">Nothing matches “${esc(find)}”.</p>`;
     return Object.keys(F).map(k => { const r = hit.filter(g => g[0] === k); return r.length ? `<div class="fam"><h2>${famFlag(k)}${F[k][0]}</h2><div class="cards">${r.map(g => `<article class="card"><h3>${g[1]}</h3><span class="when">${g[2]}</span><p>${g[3]}</p><p class="muted">Start with: ${g[4]}</p></article>`).join('')}</div></div>` : ''; }).join('');
   }
-  const count = c => { const l = c.u.flatMap(u => u.l); return `${c.u.length} units · ${l.length} lessons · ${qs(l).length} questions`; };
+  const count = c => { const l = c.u.flatMap(u => u.l); return `${c.u.length}&nbsp;units · ${l.length}&nbsp;lessons · ${qs(l).length}&nbsp;questions`; };
   function welcome() {
     document.title = 'OpenManifesto';
     $('#app').innerHTML = `<main class="welcome" id="main" tabindex="-1"><div class="wel-hero"><span class="logo">${I.flag}<span>OpenManifesto</span></span><h1>Learn what the left actually thinks</h1><p>Short lessons in the thinkers’ own words, with the strongest arguments against them. Free, offline and with no account.</p></div>
@@ -158,7 +158,7 @@
     if (run.kind !== 'miss') st.done[run.id] = Math.max(st.done[run.id] || 0, pc);
     st.xp += xp; st.days[day()] = (st.days[day()] || 0) + xp; save();
     const s = streak(), ids = units(course()).flatMap(u => [...u.l.map(l => l.id), u.cp]), nx = run.kind !== 'miss' && ids[ids.indexOf(run.id) + 1];
-    $('#sess').innerHTML = `<div class="end"><div class="end-in"><div class="end-art">${I.trophy}</div><h2 tabindex="-1">${run.kind === 'cp' ? 'Checkpoint complete!' : run.kind === 'miss' ? 'Practice complete!' : 'Lesson complete!'}</h2>${s > had ? `<p class="streak-up">${I.flame}<span>${s} day streak</span></p>` : ''}
+    $('#sess').innerHTML = `<div class="end"><div class="end-in"><div class="end-art">${I.trophy}</div><h2 tabindex="-1">${run.kind === 'cp' ? 'Checkpoint complete!' : run.kind === 'miss' ? 'Practice complete!' : 'Lesson complete!'}</h2>${s > had ? `<p class="streak-up">${I.flame}<span>${s}-day streak</span></p>` : ''}
       <div class="stats3"><div><small>XP</small><b>${xp}</b></div><div><small>Right first time</small><b>${pc}%</b></div><div><small>To practise</small><b>${st.miss.length}</b></div></div>
       <div class="end-btns">${nx ? `<button class="btn primary" data-go="${nx}">Next: ${lessons.find(l => l.id === nx)?.t || 'Checkpoint'}</button>` : ''}<button class="btn ghost" data-x>Back to the path</button></div></div></div>`;
     $('.end h2').focus();

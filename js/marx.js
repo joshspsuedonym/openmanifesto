@@ -202,7 +202,7 @@ window.OM_MARX = [
     { k: 'mc', q: 'What had the Commune changed in Marx’s mind?', o: ['The old state must be replaced, not just taken over', 'The old state should be kept, with better ministers', 'The old state would give up without any resistance'], w: 'An army and a civil service built to command people will go on commanding them.' },
     { k: 'quote', s: 'goth4', q: 'a political transition period in which the state can be nothing but the revolutionary dictatorship of the proletariat', n: 'By this phrase he meant rule by the working class as a whole, as opposed to rule by owners. The Bolsheviks later used it for rule by one party.' },
     { k: 'mc', q: 'Which feature of the Commune fits badly with a one-party state?', o: ['Voters could remove any official', 'Workers took part in government', 'Paris had its own armed force'], w: 'This is the main evidence for people who say that Marx was a democrat.' },
-    { k: 'quote', s: 'utop', q: 'The State is not "abolished". It dies out.', n: 'Engels. With no classes to hold down, he thought, there would be nothing left for a state to do.' },
+    { k: 'quote', s: 'utop', q: 'The State is not “abolished”. It dies out.', n: 'Engels. With no classes to hold down, he thought, there would be nothing left for a state to do.' },
     { k: 'mc', q: 'How would an anarchist answer Engels?', o: ['Rulers do not let their power fade away', 'States are harmless once they are elected', 'Classes would survive without any state'], w: 'The Soviet state grew for decades instead of dying out.' },
   ] },
   { id: 'm-after', t: 'After capitalism', d: 'The few pages on the future', s: [

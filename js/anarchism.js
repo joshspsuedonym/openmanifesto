@@ -139,7 +139,7 @@ window.OM_ANARCHISM = [
 
 { t: 'In history', d: 'Paris, Chicago, Ukraine and Spain', l: [
   { id: 'a-paris', t: 'The International and the Commune', d: '1864 to 1872', s: [
-    { k: 'card', h: 'Workers across borders', p: ['The International Workingmen’s Association, or First International, began in London in 1864. It brought together British trade unionists, followers of Proudhon, Marx and later Bakunin.'] },
+    { k: 'card', h: 'Workers across borders', p: ['The International Working Men’s Association, or First International, began in London in 1864. It brought together British trade unionists, followers of Proudhon, Marx and later Bakunin.'] },
     { k: 'card', h: 'The Paris Commune', p: ['In March 1871, after France lost a war with Prussia, Parisians took over their city. The Commune ruled for about two months. It cut rents and let workers take over abandoned workshops.', 'The French army crushed it in May and killed thousands of people.'] },
     { k: 'mc', q: 'How long did the Paris Commune last?', o: ['About two months', 'About two years', 'About two weeks'], w: 'From 18 March to 28 May 1871.' },
     { k: 'card', h: 'One event, two lessons', p: ['Marx saw the Commune as the first workers’ government. Bakunin saw people ruling themselves without a state. Kropotkin complained that it had kept too much of the old idea of government.'] },
