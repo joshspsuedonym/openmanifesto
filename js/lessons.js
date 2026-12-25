@@ -114,6 +114,5 @@ window.OM_LESSONS = [
 
 // Courses that do not exist yet. Shown on the welcome page as planned.
 window.OM_PLANNED = [
-  ['Liberation movements', 'Feminist, Black radical, anti-colonial and queer thought'],
   ['Ecology', 'Social ecology, eco-socialism and degrowth'],
 ];

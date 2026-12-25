@@ -11,6 +11,7 @@
     { id: 'reform', t: 'Socialism by reform', d: 'Co-operatives, votes, welfare states and their limits', c: ['#b0266a', '#b0266a', 'linear-gradient(#b0266a,#b0266a)'], u: window.OM_REFORM },
     { id: 'anar', t: 'Anarchism', d: 'Life without rulers: thinkers, history and hard questions', c: ['#2b2522', '#574c47', 'linear-gradient(#17120f,#17120f)'], u: window.OM_ANARCHISM },
     { id: 'accl', t: 'Accelerationism', d: 'Through technology and out the other side? Four camps and their critics', c: ['#0b6a92', '#0b6a92', 'linear-gradient(#0b6a92,#0b6a92)'], u: window.OM_ACCELERATIONISM },
+    { id: 'lib', t: 'Liberation movements', d: 'Feminist, Black radical, anti-colonial, queer and disability thought', c: ['#6d3bb0', '#6d3bb0', 'linear-gradient(#6d3bb0,#6d3bb0)'], u: window.OM_LIBERATION },
   ];
   window.OM_LESSONS = window.OM_COURSES.flatMap(c => c.u.flatMap(u => u.l));
 }
