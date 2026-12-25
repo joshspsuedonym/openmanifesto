@@ -13,7 +13,7 @@ const open = async (o = {}) => { const c = await b.newContext({ viewport: { widt
 const find = (h, items = []) => L.flatMap(l => l.s).find(s => s.q === h && s.k !== 'quote' && (s.k !== 'order' || s.o.every(x => items.includes(x))));
 const mark = async (p, ok, q) => { if (!(await p.locator(`.sx-foot.${ok ? 'good' : 'bad'}`).count())) fail(`wrong marking: ${q}`); };
 const pick = (p, a, x) => p.evaluate(([a, x]) => [...document.querySelectorAll(`[data-${a}]`)].find(e => e.dataset[a] === x).click(), [a, x]);
-async function play(p, id, wrong) {
+async function play(p, id, wrong, fromGuide = false) {
   await p.locator(`#main [data-go="${id}"]`).click();
   for (let n = 0; !(await p.locator('.end').count()); n++) {
     if (n > 60) return fail(id + ' never ends');
@@ -24,7 +24,10 @@ async function play(p, id, wrong) {
     await p.locator('[data-next]').click();
   }
   const r = await p.locator('.stats3 b').allTextContents();
-  await p.locator('.end [data-x]').click();
+  if (r[1] !== '100%' && !(await p.locator('.end').innerText()).includes('first try in a later session')) fail('missing practice explanation');
+  const back = p.locator('.end [data-x]');
+  if (await back.textContent() !== (fromGuide ? 'Back to the guide' : 'Back to the path')) fail('wrong return label for ' + id);
+  await back.click();
   return r[1];
 }
 async function practise(p) { if (await play(p, 'miss') !== '100%') fail('practice score'); if (await p.locator('[data-go=miss]').isEnabled()) fail('practice list did not empty'); }
@@ -38,6 +41,66 @@ async function wholeCourse(c, slip) {
   if ((await p.locator('.stat.streak b').textContent()) !== '1') fail('streak');
   await p.close();
 }
+async function keyboardWork() {
+  const p = await open();
+  await p.locator('[data-course=found]').click();
+  await p.locator('[data-go=class]').click();
+  await p.locator('[data-next]').click();
+  const options = p.locator('[data-o]');
+  await options.nth(0).press('Enter');
+  await options.nth(1).press('Enter');
+  if (await options.nth(1).getAttribute('aria-pressed') !== 'true' || await p.locator('.fb').count()) fail('Enter submitted the old choice');
+  await p.locator('[data-check]').press('Enter');
+  if (!(await p.locator('.fb').count())) fail('Check did not submit');
+  await p.keyboard.press('Escape');
+  await p.locator('[data-go=history]').click();
+  // Reach the ordering exercise without depending on the shuffled pair order.
+  for (let i = 0; i < 2; i++) await p.locator('[data-next]').click();
+  for (let i = 0; i < 4; i++) for (const side of [0, 1]) await p.locator(`[data-side="${side}"][data-m="${i}"]`).click();
+  for (let i = 0; i < 2; i++) await p.locator('[data-next]').click();
+  const items = p.locator('[data-r]');
+  for (const item of await items.all()) await item.press('Enter');
+  if (!(await p.locator('[data-check]').isEnabled())) fail('ordering question never became ready');
+  await items.first().press('Enter');
+  if (!(await p.locator('[data-check]:disabled').count()) || await p.locator('.fb').count()) fail('Enter submitted instead of undoing an item');
+  await p.close();
+}
+
+async function sharedProgress() {
+  const p = await open();
+  await p.locator('[data-course=found]').click();
+  const q = await p.context().newPage();
+  q.setDefaultTimeout(8000);
+  await q.goto(url);
+  await play(p, 'class', true);
+  await q.waitForSelector('[data-go=miss]:enabled');
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('openmanifesto')));
+  const before = await saved();
+  if (before.miss.length !== 1 || !before.xp) fail('retry should leave one mistake for later practice');
+  // Simulate an older tab that missed the storage notification while suspended.
+  await q.evaluate(() => window.addEventListener('storage', e => e.stopImmediatePropagation(), true));
+  await practise(p);
+  await q.locator('[data-go=surplus]').click();
+  await q.keyboard.press('Escape');
+  await p.reload();
+  const after = await saved();
+  if (after.xp !== before.xp + 6 || after.miss.length || after.done.class !== before.done.class) fail('stale tab reverted practice');
+  await Promise.all([play(p, 'class'), play(q, 'surplus')]);
+  const both = await saved();
+  const earned = ['class', 'surplus'].reduce((n, id) => n + 5 + L.find(l => l.id === id).s.filter(s => s.o || s.k === 'match').length, 0);
+  if (both.done.class !== 100 || both.done.surplus !== 100 || both.xp !== after.xp + earned || Object.values(both.days).reduce((a, b) => a + b, 0) !== both.xp) fail('lost progress across tabs');
+  await p.goto(url + '#sources');
+  p.once('dialog', d => d.accept());
+  await p.locator('#reset').click();
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('openmanifesto')).xp === 0);
+  await q.locator('[data-go=class]').click();
+  await q.keyboard.press('Escape');
+  await q.reload();
+  const reset = await saved();
+  if (reset.xp || reset.miss.length || Object.keys(reset.done).length || Object.keys(reset.days).length) fail('stale tab undid reset');
+  await q.close(); await p.close();
+}
+
 async function pagesWork() {
   const p = await open();
   await p.locator('[data-course=found]').click(); await p.locator('#pick').click(); await p.locator('#menu [data-course=anar]').click();
@@ -62,6 +125,10 @@ async function linksWork(p) {
   const rep = new URL(await p.locator('.sx-tools a').getAttribute('href')); if (!rep.searchParams.get('body').includes('#lesson/a-comm')) fail('report link does not name the lesson');
   await p.keyboard.press('Escape');
   if (await hash() !== '#guide' || await p.inputValue('#find') !== 'communism' || !(await link.evaluate(e => e === document.activeElement))) fail('closing a lesson does not return to the guide');
+  await p.goto(url + '#guide/lib');
+  for (const id of ['k-pit', 'i-roy']) {
+    if (await play(p, id, false, true) !== '100%' || await hash() !== '#guide/lib') fail('guide return for ' + id);
+  }
   // a shared link works for a new reader, and a second link replaces the first
   const q = await open(); await q.goto(url + '#lesson/a-hay'); await q.reload();
   if (await q.locator('.sx-title').textContent() !== first('a-hay')) fail('lesson link does not open');
@@ -84,7 +151,7 @@ async function looks(name, o) {
   await p.locator('[data-next]').click(); await p.locator('[data-next]').click(); await shot('quote'); await p.locator('[data-next]').click(); await shot('match');
   await p.close();
 }
-const jobs = [...C.map((c, i) => () => wholeCourse(c, i === 0)), pagesWork, () => looks('desktop', {}), () => looks('mid', { viewport: { width: 760, height: 900 } }), () => looks('phone', { viewport: { width: 360, height: 760 } }), () => looks('dark', { colorScheme: 'dark' })];
+const jobs = [keyboardWork, sharedProgress, ...C.map((c, i) => () => wholeCourse(c, i === 0)), pagesWork, () => looks('desktop', {}), () => looks('mid', { viewport: { width: 760, height: 900 } }), () => looks('phone', { viewport: { width: 360, height: 760 } }), () => looks('dark', { colorScheme: 'dark' })];
 // five at a time: all at once can overload a busy computer and cause false timeouts
 await Promise.all(Array.from({ length: 5 }, async () => { for (let j; (j = jobs.shift());) await j().catch(e => fail(e.message.split('\n').slice(0, 3).join(' '))); }));
 await b.close();

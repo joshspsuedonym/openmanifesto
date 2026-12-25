@@ -29,6 +29,7 @@ for (const k in S) if (!used.has(k)) err('source never used:', k);
 for (const g of G) { if (g.length !== 6 || !F[g[0]] || g.slice(0, 5).some(x => !x)) err('guide entry', g[1]); for (const id of g[5] ? g[5].split(' ') : []) if (!L.some(l => l.id === id)) err('guide entry', g[1], 'links to a missing lesson', id); }
 for (const f in F) if (!G.some(g => g[0] === f)) err('empty family', f);
 const sw = read('sw.js'), files = [...sw.matchAll(/^ {2}'([^']+)',$/gm)].map(m => m[1]);
+for (const { src } of JSON.parse(read('manifest.webmanifest')).icons) if (!files.includes(src)) err('sw.js does not list', src);
 for (const f of files) if (f !== './' && !fs.existsSync(new URL('../' + f, import.meta.url))) err('sw.js lists a missing file', f);
 for (const m of read('index.html').matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) if (!files.includes(m[1])) err('sw.js does not list', m[1]);
 console.log(`${C.length} courses, ${L.length} lessons, ${quiz} questions, ${used.size} sources, ${G.length} guide entries: ${bad} errors`);

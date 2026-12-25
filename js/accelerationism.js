@@ -10,7 +10,7 @@ Object.assign(window.OM_SOURCES, {
   fut: ['F. T. Marinetti', 'The Founding and Manifesto of Futurism', '1909', 'https://www.unknown.nu/futurism/manifesto.html'],
   lenc: ['V. I. Lenin', '“Left-Wing” Childishness', '1918', 'https://www.marxists.org/archive/lenin/works/1918/may/09.htm'],
   melt: ['Nick Land', 'Meltdown', '1990s', 'http://www.ccru.net/swarm1/1_melt.htm'],
-  quick: ['Nick Land', 'A Quick-and-Dirty Introduction to Accelerationism', '2017', 'https://web.archive.org/web/2018/https://jacobitemag.com/2017/05/25/a-quick-and-dirty-introduction-to-accelerationism/'],
+  quick: ['Nick Land', 'A Quick-and-Dirty Introduction to Accelerationism', '2017', 'https://archive.org/download/nick_land_writings/LAND%2C%20Nick%20-%20A%20Quick%20and%20Dirty%20Introduction%20to%20Accelerationism_djvu.txt'],
   xf: ['Laboria Cuboniks', 'Xenofeminism: A Politics for Alienation', '2015', 'https://laboriacuboniks.net/manifesto/xenofeminism-a-politics-for-alienation/'],
   dean: ['Aria Dean', 'Notes on Blacceleration', '2017', 'https://www.e-flux.com/journal/87/169402/notes-on-blacceleration/'],
   eacc: ['“Beff Jezos” and “Bayeslord”', 'Notes on e/acc principles and tenets', '2022', 'https://beff.substack.com/p/notes-on-eacc-principles-and-tenets'],
