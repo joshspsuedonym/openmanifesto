@@ -191,8 +191,9 @@
       <h2 class="wel-h">Choose a course</h2><div class="wel-courses">${C.map(c => `<button class="wel-card" data-course="${c.id}" style="--cc:light-dark(${c.c[0]},${c.c[1]})">${flag(c.c[2])}<b>${c.t}</b><div>${c.d}</div><small>${count(c)}</small></button>`).join('')}</div>
       ${window.OM_PLANNED.length ? `<h2 class="wel-h">Planned, not written yet</h2><div class="wel-courses">${window.OM_PLANNED.map(([a, b]) => `<div class="wel-card soon"><b>${a}</b><small>${b}</small></div>`).join('')}</div>` : ''}<p class="foot-note">${NOTE}</p></main>`;
   }
-  let first = true;
+  let first = true, shown;
   function route() {
+    shown = location.hash;
     const [p, arg] = location.hash.slice(1).split('/'), linked = p === 'lesson' && lesson(arg);
     if (linked) st.course = courseOf(linked).id; // start() saves the selection
     const page = Object.hasOwn(pages, p) ? p : 'learn', c = course(), s = streak(), tab = page === 'timeline' || page === 'words' ? 'guide' : page;
@@ -218,7 +219,10 @@
     const l = lesson(id), u = cpUnit(id);
     const q = l ? steps(l) : u ? shuffle(u.l.flatMap(x => shuffle(qs([x])).slice(0, 3))) : id === 'review' ? shuffle(due().slice(0, 12).map(m => byId.get(m))) : shuffle(st.miss.map(m => byId.get(m))).slice(0, 12);
     if (!q.length) return;
-    run = { id, from, nth, kind: l ? 'lesson' : u ? 'cp' : id, steps: q, i: 0, asked: q.filter(x => isQ(x.s)).length, right: 0, seen: new Set() };
+    // A lesson gets its own step in the browser's history, so Back returns to the page it was opened from.
+    const push = !run && location.hash !== '#lesson/' + id, pushed = push || !!run?.pushed;
+    if (push) history.pushState(null, '', location.href);
+    run = { id, from, nth, pushed, kind: l ? 'lesson' : u ? 'cp' : id, steps: q, i: 0, asked: q.filter(x => isQ(x.s)).length, right: 0, seen: new Set() };
     if (l) { selectCourse(courseOf(l).id); paint(); document.title = `${l.t} · OpenManifesto`; }
     setHash(l ? '#lesson/' + id : from);
     $('#sess').hidden = false; $('#app').inert = true; document.body.classList.add('in-session');
@@ -226,6 +230,7 @@
   }
   const setHash = h => history.replaceState(null, '', h || location.pathname + location.search);
   function close(moved) { // moved = the reader has already gone to another address
+    if (run.pushed && !moved) { if (!run.leaving) { run.leaving = true; history.back(); } return; } // popstate closes it
     const { id, from, nth } = run; run = null;
     if (!moved) setHash(from);
     $('#sess').hidden = true; $('#sess').innerHTML = ''; $('#app').inert = false; document.body.classList.remove('in-session');
@@ -333,7 +338,7 @@
       $$('.found a')[next].focus();
       return;
     }
-    if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); limit = batch; refreshResults(); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); return; }
+    if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); limit = batch; refreshResults(); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); shown = location.hash; return; }
     if (b.id === 'reset') { if (confirm('Delete your scores, streak, reviews and practice list on this device?')) { const course = st.course; save(data => Object.assign(data, emptyProgress(), { course })); route(); } return; }
     if (!run) return;
     if ('x' in d) return close();
@@ -400,7 +405,12 @@
       if (id) $(`#main [data-go="${id}"]`)?.focus({ preventScroll: true });
     }
   });
-  addEventListener('hashchange', () => { query = ''; limit = batch; if (run) close(true); else route(); });
+  addEventListener('popstate', () => {
+    if (!run?.pushed) return;
+    if (location.hash !== run.from) { query = ''; limit = batch; }
+    close(true);
+  });
+  addEventListener('hashchange', () => { if (!run && location.hash === shown) return; query = ''; limit = batch; if (run) close(true); else route(); });
   route();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

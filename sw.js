@@ -1,6 +1,6 @@
 // Keeps OpenManifesto working offline. Files come from the cache and refresh in the background.
 // Change V whenever a file changes. Other apps on the same site keep their own caches, so only ours are deleted.
-const V = 'openmanifesto-34';
+const V = 'openmanifesto-35';
 const FILES = [
   './',
   'index.html',
@@ -40,7 +40,8 @@ const FILES = [
 ];
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(V).then(c => c.addAll(FILES)));
+  // 'reload' skips the browser's own cache, which can hold files from before the update for ten minutes
+  e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('openmanifesto-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));

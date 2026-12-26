@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { L, C, P, D, E, W } from './load.mjs';
 const url = new URL('../index.html', import.meta.url).href, dir = fileURLToPath(new URL('./screenshots/', import.meta.url));
 fs.mkdirSync(dir, { recursive: true });
+// a lesson closes through the browser's history, so wait for it
+const quit = async page => { await page.keyboard.press('Escape'); await page.waitForSelector('#sess', { state: 'hidden' }); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const errs = [], fail = m => { errs.push(m); console.log('FAIL', m); };
 const open = async (o = {}) => { const c = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', ...o }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => fail('page error: ' + e.message)); p.on('console', m => m.type() === 'error' && fail('console: ' + m.text())); await p.goto(url); return p; };
@@ -47,7 +49,7 @@ async function keyboardWork() {
   await p.click('#pick');
   await p.keyboard.press('ArrowUp');
   if (!(await p.locator('#menu button:last-child:focus').count())) fail('course picker wrap');
-  await p.keyboard.press('Escape');
+  await quit(p);
   if (!(await p.locator('#pick:focus').count())) fail('course picker return');
   await p.locator('[data-go=class]').click();
   await p.locator('[data-next]').click();
@@ -57,7 +59,7 @@ async function keyboardWork() {
   if (await options.nth(1).getAttribute('aria-pressed') !== 'true' || await p.locator('.fb').count()) fail('Enter submitted the old choice');
   await p.locator('[data-check]').press('Enter');
   if (!(await p.locator('.fb').count())) fail('Check did not submit');
-  await p.keyboard.press('Escape');
+  await quit(p);
   await p.locator('[data-go=class]').click();
   await p.locator('[data-next]').click();
   await options.nth(0).click();
@@ -66,7 +68,7 @@ async function keyboardWork() {
   await options.nth(0).click();
   await p.keyboard.press('Enter');
   if (!(await p.locator('.fb').count())) fail('Enter after a click did not submit');
-  await p.keyboard.press('Escape');
+  await quit(p);
   await p.locator('[data-go=history]').click();
   // Reach the ordering exercise without depending on the shuffled pair order.
   for (let i = 0; i < 2; i++) await p.locator('[data-next]').click();
@@ -98,7 +100,7 @@ async function sharedProgress() {
   await q.evaluate(() => window.addEventListener('storage', e => e.stopImmediatePropagation(), true));
   await practise(p);
   await q.locator('[data-go=surplus]').click();
-  await q.keyboard.press('Escape');
+  await quit(q);
   await p.reload();
   const after = await saved();
   if (after.xp !== before.xp + 6 || after.miss.length || after.done.class !== before.done.class) fail('stale tab reverted practice');
@@ -111,7 +113,7 @@ async function sharedProgress() {
   await p.locator('#reset').click();
   await p.waitForFunction(() => JSON.parse(localStorage.getItem('openmanifesto')).xp === 0);
   await q.locator('[data-go=class]').click();
-  await q.keyboard.press('Escape');
+  await quit(q);
   await q.reload();
   const reset = await saved();
   if (reset.xp || reset.miss.length || Object.keys(reset.done).length || Object.keys(reset.days).length) fail('stale tab undid reset');
@@ -122,7 +124,7 @@ async function pagesWork() {
   const p = await open();
   await p.locator('[data-course=found]').click(); await p.locator('#pick').click(); await p.locator('#menu [data-course=anar]').click();
   if (!(await p.locator('.ubar h2').first().textContent()).includes('The idea')) fail('course menu');
-  await p.locator('.node').first().click(); await p.keyboard.press('Escape'); if (!(await p.locator('#sess').isHidden())) fail('Escape does not close the lesson');
+  await p.locator('.node').first().click(); await quit(p); if (!(await p.locator('#sess').isHidden())) fail('Escape does not close the lesson');
   await p.goto(url + '#guide/anar'); if (await p.locator('.fam').count() !== 1) fail('guide link does not filter');
   await p.locator('.fams button').first().click(); await p.fill('#find', 'kropotkin'); if (await p.locator('.cards article').count() !== 1) fail('guide search');
   await p.fill('#find', '<img src=x>'); if (await p.locator('#list img').count()) fail('search text is not escaped');
@@ -171,7 +173,7 @@ async function pathsWork() {
   await p.locator('.wel-paths').click(); await p.waitForSelector('.page .path-card'); if (await p.locator('.page .path-card').count() !== P.length) fail('paths are missing');
   await p.locator('[href="#paths/splits"]').click(); await p.waitForSelector('.route');
   if (await p.locator('.route li').count() !== w.l.length) fail('path lessons are missing');
-  await p.locator('.path-top [data-go]').click(); await p.keyboard.press('Escape');
+  await p.locator('.path-top [data-go]').click(); await quit(p);
   await play(p, w.l[1], false, 'Back to the learning path').catch(e => fail('path: ' + e.message));
   if (await p.evaluate(() => location.hash) !== '#paths/splits' || await p.locator('.route li.done').count() !== 1) fail('path does not record a lesson');
   // the next lesson offered follows the path, not the course
@@ -197,15 +199,20 @@ async function linksWork(p) {
   if (!(await extra.evaluate(a => a === document.activeElement))) fail('focus after loading more');
   await extra.press('Enter');
   await p.waitForSelector('.sx-title');
-  await p.keyboard.press('Escape');
+  await quit(p);
   if (!(await extra.evaluate(a => a === document.activeElement))) fail('expanded results lost');
+  // Back closes a lesson and returns to the page and search it was opened from; the next Back leaves that page
+  await p.locator('.found li:nth-child(3) a').click(); await p.waitForSelector('.sx-title'); await p.goBack(); await p.waitForSelector('#sess', { state: 'hidden' });
+  if (await p.evaluate(() => location.hash) !== '#guide' || await p.locator('#find').inputValue() !== 'Marx') fail('Back does not return to the search');
+  await p.locator('.fams button').nth(2).click(); await p.locator('.nav a[href="#guide"]').click(); await p.waitForSelector('.fams button:first-child[aria-pressed=true]');
+  await p.fill('#find', 'Marx'); await p.click('#more-lessons');
   await p.locator('.fams button').nth(1).click(); if (await p.locator('.found li').count() !== 12) fail('another family keeps the longer list');
   await p.locator('.fams button').first().click();
   await p.fill('#find', 'peron'); if (!(await p.locator('.found li').first().textContent()).includes('Perón')) fail('lesson search needs the accent');
   await p.fill('#find', 'communism'); const link = p.locator('.card .to-lesson[data-go=a-comm]').last(); await link.click();
   if (await title() !== first('a-comm') || await hash() !== '#lesson/a-comm') fail('guide link does not open the lesson');
   const rep = new URL(await p.locator('.sx-tools a').getAttribute('href')); if (!rep.searchParams.get('body').includes('#lesson/a-comm')) fail('report link does not name the lesson');
-  await p.keyboard.press('Escape');
+  await quit(p);
   if (await hash() !== '#guide' || await p.inputValue('#find') !== 'communism' || !(await link.evaluate(e => e === document.activeElement))) fail('closing a lesson does not return to the guide');
   await p.goto(url + '#guide/lib');
   for (const id of ['k-pit', 'i-roy']) {
@@ -215,7 +222,7 @@ async function linksWork(p) {
   const q = await open(); await q.goto(url + '#lesson/a-hay'); await q.reload();
   if (await q.locator('.sx-title').textContent() !== first('a-hay')) fail('lesson link does not open');
   await q.evaluate(() => { location.hash = 'lesson/m-surp'; }); await q.waitForFunction(t => document.querySelector('.sx-title')?.textContent === t, first('m-surp'));
-  await q.keyboard.press('Escape'); if (!(await q.locator('.course-btn').textContent()).includes('Marx and Engels') || await q.evaluate(() => location.hash) !== '#learn') fail('closing a linked lesson does not show its course');
+  await quit(q); if (!(await q.locator('.course-btn').textContent()).includes('Marx and Engels') || await q.evaluate(() => location.hash) !== '#learn') fail('closing a linked lesson does not show its course');
   await q.goto(url + '#lesson/nope'); if (!(await q.locator('#sess').isHidden())) fail('an unknown lesson link opens something');
   await q.close();
 }
