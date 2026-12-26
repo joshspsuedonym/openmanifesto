@@ -170,13 +170,18 @@
       return `<button class="term" data-term="${n}" aria-expanded="false">${m}</button>`;
     })).join('')}</p>`).join('');
   }
-  let query = '';
+  const batch = 12;
+  let query = '', limit = batch;
+  function refreshResults() {
+    $('#list').innerHTML = list($('.fams [aria-pressed=true]').dataset.fam);
+  }
   function list(fam) {
     const f = plain(query.trim()), hit = G.filter(g => (!fam || g[0] === fam) && (!f || plain([F[g[0]][0], ...g.slice(1, 5)].join(' ')).includes(f)));
-    const found = f.length > 1 ? [...lessons.filter((l, i) => inTitle[i].includes(f)), ...lessons.filter((l, i) => !inTitle[i].includes(f) && inText[i].includes(f))] : [], MAX = 12;
+    const found = f.length > 1 ? [...lessons.filter((l, i) => inTitle[i].includes(f)), ...lessons.filter((l, i) => !inTitle[i].includes(f) && inText[i].includes(f))] : [];
     if (!hit.length && !found.length) return `<p class="fam">Nothing matches “${esc(query)}”.</p>`;
-    return Object.keys(F).map(k => { const r = hit.filter(g => g[0] === k); return r.length ? `<div class="fam"><h2>${famFlag(k)}${F[k][0]}</h2><div class="cards">${r.map(g => `<article class="card"><h3>${g[1]}</h3><span class="when">${g[2]}</span><p>${g[3]}</p><p class="muted">Start with: ${g[4]}</p>${g[5] ? toLessons(g[5]) : ''}</article>`).join('')}</div></div>` : ''; }).join('')
-      + (found.length ? `<div class="fam found"><h2>Lessons</h2><ul>${found.slice(0, MAX).map(l => `<li>${lessonLink(l)}<span>${l.d} · ${courseOf(l).t}</span></li>`).join('')}</ul>${found.length > MAX ? `<p class="muted">Showing ${MAX} of ${found.length} lessons. Add a word to narrow it down.</p>` : ''}</div>` : '');
+    const jump = hit.length && found.length ? `<button class="link" id="jump-lessons">Jump to ${found.length} matching lesson${found.length === 1 ? '' : 's'}</button>` : '';
+    return jump + Object.keys(F).map(k => { const r = hit.filter(g => g[0] === k); return r.length ? `<div class="fam"><h2>${famFlag(k)}${F[k][0]}</h2><div class="cards">${r.map(g => `<article class="card"><h3>${g[1]}</h3><span class="when">${g[2]}</span><p>${g[3]}</p><p class="muted">Start with: ${g[4]}</p>${g[5] ? toLessons(g[5]) : ''}</article>`).join('')}</div></div>` : ''; }).join('')
+      + (found.length ? `<div class="fam found"><h2>Lessons (${found.length})</h2><ul>${found.slice(0, limit).map(l => `<li>${lessonLink(l)}<span>${l.d} · ${courseOf(l).t}</span></li>`).join('')}</ul>${found.length > limit ? `<button class="link" id="more-lessons">Show ${Math.min(batch, found.length - limit)} more</button>` : ''}</div>` : '');
   }
   const count = c => { const l = c.u.flatMap(u => u.l); return `${c.u.length}&nbsp;units · ${l.length}&nbsp;lessons · ${qs(l).length}&nbsp;questions`; };
   function welcome() {
@@ -195,7 +200,7 @@
     if (p === 'courses' || (page === 'learn' && !st.course)) welcome();
     else {
       $('#app').innerHTML = `<header class="top"><div class="top-in"><a class="logo" href="#courses" aria-label="OpenManifesto, all courses">${I.flag}<span>OpenManifesto</span></a>
-        <div class="course-wrap"><button class="course-btn" id="pick" aria-haspopup="true" aria-expanded="false" aria-label="Course: ${c.t}. Change course">${flag(c.c[2])}<span>${c.t}</span>${I.chev}</button><div class="menu" id="menu" hidden>${C.map(x => `<button data-course="${x.id}" class="${x === c ? 'on' : ''}">${flag(x.c[2])}<span><b>${x.t}</b><small>${count(x)}</small></span></button>`).join('')}</div></div>
+        <div class="course-wrap"><button class="course-btn" id="pick" aria-controls="menu" aria-expanded="false" aria-label="Course: ${c.t}. Change course">${flag(c.c[2])}<span>${c.t}</span>${I.chev}</button><div class="menu" id="menu" hidden>${C.map(x => `<button data-course="${x.id}" class="${x === c ? 'on' : ''}">${flag(x.c[2])}<span><b>${x.t}</b><small>${count(x)}</small></span></button>`).join('')}</div></div>
         <div class="stats"><span class="stat streak ${st.days[day()] ? 'on' : ''}" title="Day streak">${I.flame}<b>${s}</b></span><span class="stat xp" title="Total XP">${I.bolt}<b>${st.xp}</b></span></div></div></header>
         <div class="shell"><nav class="nav" aria-label="Main">${[['learn', 'Learn', I.path], ['paths', 'Paths', I.signs], ['debates', 'Debates', I.talk], ['guide', 'Guide', I.lines], ['sources', 'Sources', I.book]].map(([id, t, i]) => `<a href="#${id}" class="${id === tab ? 'on' : ''}" ${id === tab ? 'aria-current="page"' : ''}>${i}<span>${t}</span></a>`).join('')}</nav><main class="main" id="main" tabindex="-1">${pages[page](arg)}</main></div>`;
       document.title = page === 'learn' ? `${c.t} · OpenManifesto` : `${{ guide: 'Guide', sources: 'Sources', timeline: 'Timeline', words: 'Glossary', debates: D.find(x => x.id === arg)?.q || 'Debates', paths: P.find(x => x.id === arg)?.t || 'Learning paths' }[page]} · OpenManifesto`;
@@ -317,9 +322,17 @@
     if (!b || b.disabled) return;
     const d = b.dataset;
     if (b.matches('a')) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); } // a new tab still works
-    if (b.id === 'pick') { menu($('#menu').hidden); if (!$('#menu').hidden) $('#menu button').focus(); return; }
+    if (b.id === 'pick') { menu($('#menu').hidden); if (!$('#menu').hidden) $('#menu button.on').focus(); return; }
     if ('course' in d) { selectCourse(d.course); if (['', '#learn'].includes(location.hash)) route(); else location.hash = 'learn'; return; }
     if ('go' in d) return start(d.go, undefined, run ? 0 : $$(`#app [data-go="${d.go}"]`).indexOf(b));
+    if (b.id === 'jump-lessons') return $('.found a').focus();
+    if (b.id === 'more-lessons') {
+      const next = limit;
+      limit += batch;
+      refreshResults();
+      $$('.found a')[next].focus();
+      return;
+    }
     if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#list').innerHTML = list(d.fam); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); return; }
     if (b.id === 'reset') { if (confirm('Delete your scores, streak, reviews and practice list on this device?')) { const course = st.course; save(data => Object.assign(data, emptyProgress(), { course })); route(); } return; }
     if (!run) return;
@@ -343,9 +356,23 @@
     }
     if ('check' in d) check();
   });
-  document.addEventListener('input', e => { if (e.target.id === 'find') { query = e.target.value; $('#list').innerHTML = list($('.fams [aria-pressed=true]').dataset.fam); } });
+  document.addEventListener('input', e => { if (e.target.id === 'find') { query = e.target.value; limit = batch; refreshResults(); } });
+  document.addEventListener('focusin', e => {
+    if (!e.target.closest('.course-wrap') && $('#menu') && !$('#menu').hidden) menu(false);
+  });
   document.addEventListener('keydown', e => {
-    if (!run) { if (e.key === 'Escape' && $('#menu') && !$('#menu').hidden) { menu(false); $('#pick').focus(); } return; }
+    if (!run) {
+      if (!$('#menu') || $('#menu').hidden) return;
+      if (e.key === 'Escape') { menu(false); $('#pick').focus(); return; }
+      const items = $$('#menu button'), i = items.indexOf(e.target);
+      if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+      const index = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+      if (typeof index === 'number') {
+        e.preventDefault();
+        items.at(index % items.length).focus();
+      }
+      return;
+    }
     if (e.key === 'Escape') return close();
     if (/^[1-3]$/.test(e.key) && !run.answered && !e.metaKey && !e.ctrlKey && !e.altKey) return $$('#sess [data-o]')[e.key - 1]?.click();
     // Enter checks the answer, also right after a mouse click on it. On any other focused button it presses that button.
@@ -373,7 +400,7 @@
       if (id) $(`#main [data-go="${id}"]`)?.focus({ preventScroll: true });
     }
   });
-  addEventListener('hashchange', () => { query = ''; if (run) close(true); else route(); });
+  addEventListener('hashchange', () => { query = ''; limit = batch; if (run) close(true); else route(); });
   route();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

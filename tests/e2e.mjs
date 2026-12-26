@@ -44,6 +44,11 @@ async function wholeCourse(c, slip) {
 async function keyboardWork() {
   const p = await open();
   await p.locator('[data-course=found]').click();
+  await p.click('#pick');
+  await p.keyboard.press('ArrowUp');
+  if (!(await p.locator('#menu button:last-child:focus').count())) fail('course picker wrap');
+  await p.keyboard.press('Escape');
+  if (!(await p.locator('#pick:focus').count())) fail('course picker return');
   await p.locator('[data-go=class]').click();
   await p.locator('[data-next]').click();
   const options = p.locator('[data-o]');
@@ -184,6 +189,16 @@ async function linksWork(p) {
   const hash = () => p.evaluate(() => location.hash), title = () => p.locator('.sx-title').textContent(), first = id => { const s = L.find(l => l.id === id).s[0]; return s.h || s.q; };
   // the guide opens a lesson and comes back to the same place
   await p.goto(url + '#guide/marx'); await p.locator('.fams button').first().click();
+  await p.fill('#find', 'Marx');
+  await p.click('#jump-lessons');
+  if (!(await p.locator('.found li:first-child a:focus').count())) fail('jump to matching lessons');
+  await p.click('#more-lessons');
+  const extra = p.locator('.found li:nth-child(13) a');
+  if (!(await extra.evaluate(a => a === document.activeElement))) fail('focus after loading more');
+  await extra.press('Enter');
+  await p.waitForSelector('.sx-title');
+  await p.keyboard.press('Escape');
+  if (!(await extra.evaluate(a => a === document.activeElement))) fail('expanded results lost');
   await p.fill('#find', 'peron'); if (!(await p.locator('.found li').first().textContent()).includes('Perón')) fail('lesson search needs the accent');
   await p.fill('#find', 'communism'); const link = p.locator('.card .to-lesson[data-go=a-comm]').last(); await link.click();
   if (await title() !== first('a-comm') || await hash() !== '#lesson/a-comm') fail('guide link does not open the lesson');
