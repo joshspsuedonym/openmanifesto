@@ -333,7 +333,7 @@
       $$('.found a')[next].focus();
       return;
     }
-    if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#list').innerHTML = list(d.fam); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); return; }
+    if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); limit = batch; refreshResults(); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); return; }
     if (b.id === 'reset') { if (confirm('Delete your scores, streak, reviews and practice list on this device?')) { const course = st.course; save(data => Object.assign(data, emptyProgress(), { course })); route(); } return; }
     if (!run) return;
     if ('x' in d) return close();

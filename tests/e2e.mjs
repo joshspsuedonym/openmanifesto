@@ -199,6 +199,8 @@ async function linksWork(p) {
   await p.waitForSelector('.sx-title');
   await p.keyboard.press('Escape');
   if (!(await extra.evaluate(a => a === document.activeElement))) fail('expanded results lost');
+  await p.locator('.fams button').nth(1).click(); if (await p.locator('.found li').count() !== 12) fail('another family keeps the longer list');
+  await p.locator('.fams button').first().click();
   await p.fill('#find', 'peron'); if (!(await p.locator('.found li').first().textContent()).includes('Perón')) fail('lesson search needs the accent');
   await p.fill('#find', 'communism'); const link = p.locator('.card .to-lesson[data-go=a-comm]').last(); await link.click();
   if (await title() !== first('a-comm') || await hash() !== '#lesson/a-comm') fail('guide link does not open the lesson');
