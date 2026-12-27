@@ -19,3 +19,13 @@
 - **Plain, short sentences.** Explain a term the first time it appears.
 - **No build step, no runtime dependencies, no requests to other sites.**
 - Run all three tests before finishing, and say what you could not check.
+
+## Working together
+
+Several people and AI tools (Claude Code, Cursor, Codex) work on this repository, so keep each change easy to review and hand over.
+
+- **One branch and one pull request for each change.** Never push to `main`. Sammy merges.
+- **Keep a pull request to one subject,** such as one course, one bug or one tool. Say in it what changed, how you checked it, and what you could not check.
+- **Before you start, look at the open pull requests.** If one already changes the same file, say so in yours, because whichever merges second will conflict.
+- **Lesson ids and step order are part of people's saved progress.** Renaming a lesson id or moving its questions clears their scores and reviews for it, so do it only when the pull request says why.
+- **Update the counts in README.md** when you add or remove lessons, guide entries, paths, debates, events or words. `npm test` prints the current numbers.
