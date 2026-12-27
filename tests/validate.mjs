@@ -1,6 +1,6 @@
 // Checks the shape of the lessons, the guide and the offline file list. Run: npm test
 import fs from 'node:fs';
-import { S, L, C, G, F, P, D, E, ERAS, W, read } from './load.mjs';
+import { S, L, C, G, F, P, D, E, ERAS, W, read, scripts } from './load.mjs';
 let bad = 0; const err = (...a) => { bad++; console.log('ERROR', ...a); };
 const uniq = (a, w) => new Set(a).size === a.length || err(w, 'repeats an entry');
 uniq(L.map(l => l.id), 'lesson ids'); uniq(G.map(g => g[1]), 'guide names');
@@ -42,5 +42,8 @@ const sw = read('sw.js'), files = [...sw.matchAll(/^ {2}'([^']+)',$/gm)].map(m =
 for (const { src } of JSON.parse(read('manifest.webmanifest')).icons) if (!files.includes(src)) err('sw.js does not list', src);
 for (const f of files) if (f !== './' && !fs.existsSync(new URL('../' + f, import.meta.url))) err('sw.js lists a missing file', f);
 for (const m of read('index.html').matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) if (!files.includes(m[1])) err('sw.js does not list', m[1]);
+const page = [...read('index.html').matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m => m[1]);
+for (const f of files) if (/^(js|css)\//.test(f) && !page.includes(f)) err('sw.js lists a file that index.html does not load', f);
+for (const f of fs.readdirSync(new URL('../js/', import.meta.url))) if (f.endsWith('.js') && !scripts.includes('js/' + f)) err('index.html does not load', 'js/' + f);
 console.log(`${C.length} courses, ${L.length} lessons, ${quiz} questions, ${used.size} sources, ${G.length} guide entries, ${P.length} paths, ${D.length} debates, ${E.length} events, ${W.length} words: ${bad} errors`);
 process.exit(bad ? 1 : 0);
