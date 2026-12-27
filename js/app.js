@@ -244,8 +244,10 @@
     const bs = $$(`#app [data-go="${id}"]`), b = bs[nth] || bs[0]; if (b && !b.disabled) { b.focus({ preventScroll: true }); if (b.matches('.node, .to-lesson')) b.scrollIntoView({ block: 'center' }); }
   }
   const tools = title => {
-    const l = lessons.find(x => x.s.includes(run.steps[run.i].s)), body = `Lesson: ${l.t} (${courseOf(l).t})\nStep: ${title}\nLink: ${SITE}#lesson/${l.id}\n\nWhat is wrong?\n\n\nWhere can we check it? (a link or a book)\n`;
-    return `<div class="sx-tools"><button class="link" data-copy="${SITE}#lesson/${l.id}">Copy lesson link</button><a class="link" href="${REPO}/issues/new?title=${encodeURIComponent('Mistake in “' + l.t + '”')}&amp;body=${encodeURIComponent(body)}" target="_blank" rel="noopener">Report a mistake</a></div>`;
+    // Opens the issue form in .github/ISSUE_TEMPLATE/mistake.yml with the lesson, its link and the step filled in.
+    const l = lessons.find(x => x.s.includes(run.steps[run.i].s)), link = `${SITE}#lesson/${l.id}`;
+    const q = new URLSearchParams({ template: 'mistake.yml', title: `Mistake in “${l.t}”`, lesson: `${l.t} (${courseOf(l).t})`, link, step: title });
+    return `<div class="sx-tools"><button class="link" data-copy="${link}">Copy lesson link</button><a class="link" href="${REPO}/issues/new?${esc(q)}" target="_blank" rel="noopener">Report a mistake</a></div>`;
   };
   const frame = (title, body, foot) => {
     const pc = Math.round(run.i / run.steps.length * 100);

@@ -1,0 +1,42 @@
+name: Report a mistake
+description: Something in a lesson, the guide, the timeline or the glossary is wrong, unfair or out of date.
+title: 'Mistake in “”'
+body:
+  - type: markdown
+    attributes:
+      value: Thank you. No scholar has reviewed these lessons, so reports like this are how mistakes get fixed. The “Report a mistake” link in each lesson fills in the first three boxes for you.
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson
+      description: Its title and course, or the guide entry, date or word.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the lesson
+      placeholder: https://joshspsuedonym.github.io/openmanifesto/#lesson/...
+  - type: input
+    id: step
+    attributes:
+      label: Which card or question
+      description: Its heading, or the first few words.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Quote the line if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What should it say instead?
+  - type: input
+    id: source
+    attributes:
+      label: Where can we check it?
+      description: A link, or a book with its page.
+    validations:
+      required: true
