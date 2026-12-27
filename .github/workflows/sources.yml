@@ -1,0 +1,48 @@
+name: Weekly source check
+# Downloads every source and checks each quotation word for word (npm run quotes), once a week.
+# It does not run on pull requests because it loads many outside sites.
+# When it finds problems it opens an issue, or adds a comment to the one already open.
+on:
+  schedule:
+    - cron: '17 9 * * 1' # Mondays at 09:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: sources
+jobs:
+  quotes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every quotation against its source
+        id: quotes
+        run: |
+          set -o pipefail
+          node tests/quotes.mjs | tee quotes.log
+      - name: Report the problems in an issue
+        if: failure() && steps.quotes.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Weekly source check found problems'
+          {
+            echo "The weekly source check could not confirm some quotations. Full log: $RUN"
+            echo
+            echo '- **NOT FOUND:** the quotation is not in the source word for word. Fix the quotation or the link.'
+            echo '- **COULD NOT FETCH:** the site did not answer, moved, or asked for a browser check. Open the link by hand before changing anything.'
+            echo
+            echo '```'
+            grep -E '^(NOT FOUND|COULD NOT FETCH)' quotes.log | head -100 || true
+            tail -n 1 quotes.log
+            echo '```'
+          } > body.md
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body-file body.md
+          else gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file body.md; fi
