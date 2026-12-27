@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Short lessons on Marxism, anarchism, accelerationism and the wider left. Plain HTML, CSS and JavaScript.",
   "private": true,
-  "license": "MIT",
+  "license": "(MIT AND CC-BY-NC-SA-4.0)",
   "type": "module",
   "scripts": { "test": "node tests/validate.mjs", "quotes": "node tests/quotes.mjs", "e2e": "node tests/e2e.mjs", "cache": "node tests/cache.mjs" },
   "devDependencies": { "playwright": "^1.66.1" },

@@ -64,4 +64,7 @@ GitHub runs `npm test`, the cache check and the browser test on every pull reque
 
 ## Licence
 
-MIT for the code and lesson text. Quotations belong to their authors and translators. The Rubik font is under the SIL Open Font License (`fonts/OFL.txt`).
+- **Code:** MIT (`LICENSE`). This covers `index.html`, `js/app.js`, `sw.js`, the CSS, the icons and the tests.
+- **Lesson text:** [Creative Commons Attribution-NonCommercial-ShareAlike 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (`LICENSE-LESSONS`). This covers the lessons, guide, learning paths, debates, timeline and glossary, which are every file in `js/` except `js/app.js`. You may copy, share and adapt them for free if you credit OpenManifesto, don't use them commercially, and share your changes under the same licence.
+- **Quotations** belong to their authors and translators.
+- **The Rubik font** is under the SIL Open Font License (`fonts/OFL.txt`).
