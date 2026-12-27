@@ -57,7 +57,10 @@ npm test            # checks the lesson and guide data
 npm run quotes      # downloads each source and checks every quotation word for word
 npm ci              # installs the test dependencies
 npm run e2e         # plays every lesson in a browser
+npm run cache       # checks that sw.js has a new version if a cached file changed since origin/main
 ```
+
+GitHub runs `npm test`, the cache check and the browser test on every pull request and on each push to `main`. The quotation check needs many outside sites, so it is run by hand.
 
 ## Licence
 
