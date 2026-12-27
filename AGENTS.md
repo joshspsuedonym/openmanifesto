@@ -11,6 +11,7 @@
 | `js/timeline.js`, `js/words.js` | The timeline and the glossary. Each date must appear in the lesson it links to. |
 | `js/app.js` | Pages, lessons, scoring and progress (`localStorage`). |
 | `css/style.css` | Shares its look with OpenLingo. OpenManifesto's own rules are at the end. |
+| `tools/wiki.mjs` | Writes the GitHub wiki from the lesson data. GitHub publishes it after each change to `main`, so edit the wiki's text here. |
 | `sw.js` | Offline cache. Change `V` whenever a file changes. |
 
 - **Quote only what `npm run quotes` can confirm.** Every quotation needs a source with a link. Never quote from memory.

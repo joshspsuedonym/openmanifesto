@@ -49,6 +49,10 @@ The look is shared with [OpenLingo](https://github.com/joshspsuedonym/openlingo)
 
 Use the link above, or download the files and open `index.html` in a browser. There is nothing to build. Progress is kept in your browser and sent nowhere. To move it, use “Save a backup” and “Load a backup” at the bottom of the Sources page.
 
+## Wiki
+
+The [wiki](https://github.com/joshspsuedonym/openmanifesto/wiki) lists every lesson and explains how to contribute. `tools/wiki.mjs` writes it from the lesson data, and GitHub publishes it after each change to `main`. Edit that file, not the wiki. To see the pages first, run `npm run wiki`, which puts them in `wiki/`.
+
 ## Tests
 
 Use Node.js 20 or later. The browser test needs Chromium. After installing the dependencies, run `npx playwright install chromium` or set `CHROME_PATH` to an existing browser executable.
