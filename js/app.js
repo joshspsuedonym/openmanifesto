@@ -34,10 +34,13 @@
   const GAPS = [1, 3, 7, 16, 35, 90]; // days until a question comes back, longer each time it is answered right
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   const emptyProgress = () => ({ done: {}, miss: [], days: {}, rev: {}, xp: 0, course: '' });
+  // Keeps only what this version understands, so an old or damaged copy cannot break the app.
   function readProgress() {
-    let o;
-    try { o = obj(JSON.parse(localStorage.getItem(KEY))); }
+    try { return clean(JSON.parse(localStorage.getItem(KEY))); }
     catch { return emptyProgress(); }
+  }
+  function clean(o) {
+    o = obj(o);
     return {
       done: obj(o.done), days: obj(o.days), xp: Number(o.xp) || 0,
       rev: Object.fromEntries(Object.entries(obj(o.rev)).filter(([id, r]) => byId.has(id) && Array.isArray(r) && GAPS[r[0]] && typeof r[1] === 'string')),
@@ -149,7 +152,9 @@
       const used = {};
       lessons.forEach(l => l.s.forEach(s => { if (s.k === 'quote') (used[s.s] ||= []).push(s.q); }));
       return `<div class="page"><div class="page-h"><h1>Sources</h1><p>Every quotation in the lessons, with a link to the full text.</p></div><div class="srcs">${Object.keys(used).map(k => { const [who, t, y, u] = SRC[k]; return `<div class="card"><h2 style="font-size:18px">${who}</h2><p><a href="${u}" target="_blank" rel="noopener">${t}</a> (${y})</p>${used[k].map(q => `<q>${q}</q>`).join('')}</div>`; }).join('')}</div>
-      <p class="foot-note">${NOTE}</p><button class="link" id="reset">Reset progress</button></div>`;
+      <p class="foot-note">${NOTE}</p>
+      <div class="backup"><button class="link" id="backup">Save a backup</button><button class="link" id="restore">Load a backup</button><button class="link" id="reset">Reset progress</button>
+      <input type="file" id="restore-file" accept=".json,application/json" hidden><p class="foot-note" id="backup-msg" role="status">A backup is a small file with your scores, streak, reviews and practice list. Load it in another browser to carry on there.</p></div></div>`;
     },
   };
   // search ignores case, accents and the difference between straight and curly apostrophes
@@ -341,6 +346,8 @@
       return;
     }
     if ('fam' in d) { $$('.fams button').forEach(x => x.setAttribute('aria-pressed', x === b)); limit = batch; refreshResults(); history.replaceState(null, '', '#guide' + (d.fam ? '/' + d.fam : '')); shown = location.hash; return; }
+    if (b.id === 'backup') return backup();
+    if (b.id === 'restore') return $('#restore-file').click();
     if (b.id === 'reset') { if (confirm('Delete your scores, streak, reviews and practice list on this device?')) { const course = st.course; save(data => Object.assign(data, emptyProgress(), { course })); route(); } return; }
     if (!run) return;
     if ('x' in d) return close();
@@ -363,6 +370,27 @@
     }
     if ('check' in d) check();
   });
+  // ---- backups: a file the reader keeps. Nothing is sent anywhere. ----
+  function backup() {
+    const a = document.createElement('a'), { done, miss, days, rev, xp, course } = st;
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: KEY, saved: day(), progress: { done, miss, days, rev, xp, course } }, null, 1)], { type: 'application/json' }));
+    a.download = `openmanifesto-progress-${day()}.json`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('#backup-msg').textContent = `Saved ${a.download}. Keep it somewhere safe, such as your files or a cloud drive.`;
+  }
+  async function restore(file) {
+    const say = t => { const m = $('#backup-msg'); if (m) m.textContent = t; };
+    let o;
+    try { o = obj(JSON.parse(await file.text())); } catch { o = {}; }
+    if (o.app !== KEY || !o.progress) return say('That file is not an OpenManifesto backup, so nothing changed.');
+    const got = clean(o.progress), n = Object.keys(got.done).length;
+    if (!confirm(`Replace the progress on this device with the backup from ${String(o.saved || 'an unknown date').slice(0, 10)}? It has ${n} finished lessons and ${got.xp} XP.`)) return say('Nothing changed.');
+    save(data => Object.assign(data, got, { course: got.course || data.course }));
+    route();
+    say(`Loaded the backup: ${n} finished lessons and ${got.xp} XP.`);
+  }
+  document.addEventListener('change', e => { if (e.target.id === 'restore-file' && e.target.files[0]) { restore(e.target.files[0]); e.target.value = ''; } });
   document.addEventListener('input', e => { if (e.target.id === 'find') { query = e.target.value; limit = batch; refreshResults(); } });
   document.addEventListener('focusin', e => {
     if (!e.target.closest('.course-wrap') && $('#menu') && !$('#menu').hidden) menu(false);

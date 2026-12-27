@@ -334,3 +334,5 @@ a.link { display: inline-flex; align-items: center; }
 @media (max-width: 1040px) { .side .extra { display: none; } }
 @media (max-width: 760px) { .era li { grid-template-columns: minmax(0, 1fr); } .side .card:first-child { grid-column: 1 / -1; } .welcome .logo span { display: inline; } .top-in { gap: 8px; } .side { grid-template-columns: 1fr 1fr; } .course-wrap .course-btn { padding: 6px 10px; } .menu { left: -48px; width: calc(100vw - 16px); max-width: 340px; } .menu button { padding: 6px 12px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.backup { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+.backup .foot-note { flex-basis: 100%; margin-top: 4px; }
