@@ -1,0 +1,38 @@
+name: Publish the wiki
+# Writes the wiki pages from the lesson data (tools/wiki.mjs) and pushes them to the GitHub wiki.
+# It replaces the pages that the script writes and leaves any other wiki page alone.
+on:
+  push:
+    branches: [main]
+    paths: ['js/**', 'index.html', 'tests/load.mjs', 'tools/wiki.mjs', '.github/workflows/wiki.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: wiki
+jobs:
+  wiki:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Write and publish the pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git clone "https://github.com/$GITHUB_REPOSITORY.wiki.git" "$RUNNER_TEMP/wiki"
+          node tools/wiki.mjs "$RUNNER_TEMP/wiki"
+          cd "$RUNNER_TEMP/wiki"
+          git add -A
+          if git diff --cached --quiet; then echo 'The wiki is already up to date.'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update the wiki from ${GITHUB_SHA::7}"
+          git push

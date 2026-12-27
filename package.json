@@ -5,7 +5,7 @@
   "private": true,
   "license": "(MIT AND CC-BY-NC-SA-4.0)",
   "type": "module",
-  "scripts": { "test": "node tests/validate.mjs", "quotes": "node tests/quotes.mjs", "e2e": "node tests/e2e.mjs", "cache": "node tests/cache.mjs" },
+  "scripts": { "test": "node tests/validate.mjs", "quotes": "node tests/quotes.mjs", "e2e": "node tests/e2e.mjs", "cache": "node tests/cache.mjs", "wiki": "node tools/wiki.mjs" },
   "devDependencies": { "playwright": "^1.66.1" },
   "engines": { "node": ">=20" }
 }
