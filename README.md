@@ -37,6 +37,7 @@ Short lessons on Marxism, anarchism, accelerationism and the wider left. It runs
 - **Review:** questions from finished lessons come back after a day, then at longer gaps of up to 90 days.
 - **Practice:** a checkpoint for each unit, a list of the questions you missed, a daily goal and a streak. Nothing is locked.
 - **Links:** every lesson has its own address to share, and a link to report a mistake on GitHub.
+- **Backups:** save your progress to a file and load it in another browser or on another device. Nothing is uploaded.
 
 Lessons include the main objections to each idea and the record of communist states. A few guide entries, such as right and militant accelerationism, are not left-wing. They are there because they share a name with ideas that are.
 
@@ -46,7 +47,7 @@ The look is shared with [OpenLingo](https://github.com/joshspsuedonym/openlingo)
 
 ## Use it
 
-Use the link above, or download the files and open `index.html` in a browser. There is nothing to build. Progress is kept in your browser and sent nowhere.
+Use the link above, or download the files and open `index.html` in a browser. There is nothing to build. Progress is kept in your browser and sent nowhere. To move it, use “Save a backup” and “Load a backup” at the bottom of the Sources page.
 
 ## Tests
 

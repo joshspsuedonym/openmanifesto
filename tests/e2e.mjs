@@ -109,6 +109,8 @@ async function sharedProgress() {
   const earned = ['class', 'surplus'].reduce((n, id) => n + 5 + L.find(l => l.id === id).s.filter(s => s.o || s.k === 'match').length, 0);
   if (both.done.class !== 100 || both.done.surplus !== 100 || both.xp !== after.xp + earned || Object.values(both.days).reduce((a, b) => a + b, 0) !== both.xp) fail('lost progress across tabs');
   await p.goto(url + '#sources');
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#backup').click()]);
+  const backupFile = await dl.path();
   p.once('dialog', d => d.accept());
   await p.locator('#reset').click();
   await p.waitForFunction(() => JSON.parse(localStorage.getItem('openmanifesto')).xp === 0);
@@ -117,6 +119,16 @@ async function sharedProgress() {
   await q.reload();
   const reset = await saved();
   if (reset.xp || reset.miss.length || Object.keys(reset.done).length || Object.keys(reset.days).length) fail('stale tab undid reset');
+  // a backup brings back what the reset cleared, and anything else is refused
+  const junk = backupFile + '.bad.json';
+  fs.writeFileSync(junk, '{"xp": 999}');
+  await p.locator('#restore-file').setInputFiles(junk);
+  await p.waitForFunction(() => document.querySelector('#backup-msg').textContent.includes('not an OpenManifesto backup'));
+  p.once('dialog', d => d.accept());
+  await p.locator('#restore-file').setInputFiles(backupFile);
+  await p.waitForFunction(() => document.querySelector('#backup-msg').textContent.startsWith('Loaded'));
+  const back = await saved();
+  if (back.xp !== both.xp || back.done.class !== 100 || back.done.surplus !== 100 || JSON.stringify(back.days) !== JSON.stringify(both.days)) fail('backup did not restore progress');
   await q.close(); await p.close();
 }
 
