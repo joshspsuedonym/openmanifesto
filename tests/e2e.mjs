@@ -211,7 +211,7 @@ async function linksWork(p) {
   await p.fill('#find', 'peron'); if (!(await p.locator('.found li').first().textContent()).includes('Perón')) fail('lesson search needs the accent');
   await p.fill('#find', 'communism'); const link = p.locator('.card .to-lesson[data-go=a-comm]').last(); await link.click();
   if (await title() !== first('a-comm') || await hash() !== '#lesson/a-comm') fail('guide link does not open the lesson');
-  const rep = new URL(await p.locator('.sx-tools a').getAttribute('href')); if (!rep.searchParams.get('body').includes('#lesson/a-comm')) fail('report link does not name the lesson');
+  const rep = new URL(await p.locator('.sx-tools a').getAttribute('href')); if (rep.searchParams.get('template') !== 'mistake.yml' || !rep.searchParams.get('link')?.endsWith('#lesson/a-comm') || !rep.searchParams.get('lesson')) fail('report link does not open the form with the lesson filled in');
   await quit(p);
   if (await hash() !== '#guide' || await p.inputValue('#find') !== 'communism' || !(await link.evaluate(e => e === document.activeElement))) fail('closing a lesson does not return to the guide');
   await p.goto(url + '#guide/lib');
