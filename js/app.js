@@ -372,7 +372,9 @@
   });
   // ---- backups: a file the reader keeps. Nothing is sent anywhere. ----
   function backup() {
-    const a = document.createElement('a'), { done, miss, days, rev, xp, course } = st;
+    // Read the saved copy, because another tab may have saved progress this tab has not heard about yet.
+    const src = memoryOnly || pending ? st : { ...readProgress(), course: st.course };
+    const a = document.createElement('a'), { done, miss, days, rev, xp, course } = src;
     a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: KEY, saved: day(), progress: { done, miss, days, rev, xp, course } }, null, 1)], { type: 'application/json' }));
     a.download = `openmanifesto-progress-${day()}.json`;
     document.body.append(a); a.click(); a.remove();
