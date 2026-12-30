@@ -2,7 +2,7 @@
 Object.assign(window.OM_SOURCES, {
   bcov: ['League of Nations', 'Covenant, Article 22', '1919', 'https://avalon.law.yale.edu/20th_century/leagcov.asp'],
   bbal: ['Arthur Balfour', 'Balfour Declaration', '1917', 'https://avalon.law.yale.edu/20th_century/balfour.asp'],
-  bkin: ['King-Crane Commission', 'Report', '1919', 'https://wwi.lib.byu.edu/index.php/The_King-Crane_Report'],
+  bkin: ['King-Crane Commission', 'Report', '1919', 'https://net.lib.byu.edu/~rdh7/wwi/1918p/kncr.html'],
   bbak: ['Congress of the Peoples of the East', 'Manifesto', '1920', 'https://www.marxists.org/history/international/comintern/baku/manifesto.htm'],
   bkan: ['Ghassan Kanafani', 'The 1936–39 Revolt in Palestine', '1972', 'https://www.marxists.org/archive/kanafani/1972/revolt.htm'],
   blet: ['Ghassan Kanafani', 'Letter from Gaza', '1956', 'https://www.marxists.org/archive/kanafani/1956/letterfromgaza.htm'],
